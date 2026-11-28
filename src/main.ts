@@ -1,4 +1,4 @@
-﻿import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow } from 'electron'
 import path from 'path'
 import { getLanguage, readSettings } from './main/config'
 import { getAutoHide, initIpc } from './main/ipc'
@@ -366,7 +366,7 @@ if (!gotTheLock) {
 		if (mainWindow) {
 			mainWindow.webContents.once('did-finish-load', () => {
 				if (sendLog) {
-					sendLog(t('supportDiscord'), 'info')
+					sendLog(t('app.supportDiscord'), 'info')
 				}
 
 				checkForUpdates({
@@ -377,7 +377,7 @@ if (!gotTheLock) {
 			})
 		} else {
 			if (sendLog) {
-				sendLog(t('supportDiscord'), 'info')
+				sendLog(t('app.supportDiscord'), 'info')
 			}
 
 			checkForUpdates({

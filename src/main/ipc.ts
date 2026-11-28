@@ -1,4 +1,4 @@
-﻿import { spawn } from 'child_process'
+import { spawn } from 'child_process'
 import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import path from 'path'
 import {
@@ -124,7 +124,7 @@ export async function initIpc() {
 	}
 
 	void startAllPlugins().catch((e: any) => {
-		sendLog(t('startAllPluginsError', { error: e?.message ?? String(e) }), 'error')
+		sendLog(t('pluginMgr.startAllError', { error: e?.message ?? String(e) }), 'error')
 	})
 	startPluginsWatcher()
 
@@ -188,7 +188,7 @@ export async function initIpc() {
 					return { ok: true }
 				} catch (err: any) {
 					sendLog(
-						t('pluginRemoveFolderFailed', { id: pluginId, error: err?.message ?? String(err) }),
+						t('pluginMgr.removeFolderFailed', { id: pluginId, error: err?.message ?? String(err) }),
 						'error'
 					)
 					return { ok: false, error: err?.message }
@@ -196,7 +196,7 @@ export async function initIpc() {
 			}
 
 			sendLog(
-				t('pluginRemoveFileFailed', { id: pluginId, error: e?.message ?? String(e) }),
+				t('pluginMgr.removeFileFailed', { id: pluginId, error: e?.message ?? String(e) }),
 				'error'
 			)
 			return { ok: false, error: e?.message }
@@ -245,7 +245,7 @@ export async function initIpc() {
 
 			return true
 		} catch (error) {
-			sendLog(t('rpcRestartFailed', { error: String(error) }), 'error')
+			sendLog(t('rpc.restartFailed', { error: String(error) }), 'error')
 			sendStatus('RPC_ERROR')
 			return false
 		}
@@ -333,10 +333,10 @@ export async function initIpc() {
 			const portable = isPortable()
 			const version = info.latestTag.replace(/^v/i, '')
 
-			sendLog(t('updateInstallRequested', { tag: info.latestTag }))
+			sendLog(t('update.installRequested', { tag: info.latestTag }))
 
 			if (!info.downloadUrl) {
-				sendLog(t('updateInstallFailedNoUrl'))
+				sendLog(t('update.installFailedNoUrl'))
 				return
 			}
 
@@ -349,7 +349,7 @@ export async function initIpc() {
 					const newExePath = path.join(installDir, exeName)
 
 					sendLog(
-						t('updateLaunchingPortableInstaller', {
+						t('update.launchingPortableInstaller', {
 							dir: installDir,
 							fileName: path.basename(filePath),
 						})
@@ -359,13 +359,13 @@ export async function initIpc() {
 					const child = spawn(filePath, args)
 
 					child.on('close', code => {
-						sendLog(t('updateInstallerExited', { code: String(code ?? 'null') }))
+						sendLog(t('update.installerExited', { code: String(code ?? 'null') }))
 						try {
 							const restarted = spawn(newExePath, [], { detached: true, stdio: 'ignore' })
 							restarted.unref()
-							sendLog(t('updateRestartedAfterPortable'))
+							sendLog(t('update.restartedAfterPortable'))
 						} catch (e: any) {
-							sendLog(t('updateFailedToRestart', { error: e?.message || String(e) }), 'error')
+							sendLog(t('update.failedToRestart', { error: e?.message || String(e) }), 'error')
 						}
 						app.quit()
 					})
@@ -374,18 +374,18 @@ export async function initIpc() {
 						sendLog(t('updateInstallerSpawnError', { error: String(err) }), 'error')
 					})
 				} else {
-					sendLog(t('updateLaunchingInstaller', { fileName: path.basename(filePath) }))
+					sendLog(t('update.launchingInstaller', { fileName: path.basename(filePath) }))
 					const child = spawn(filePath, [], { detached: true, stdio: 'ignore' })
 					child.unref()
 					app.quit()
 				}
 			} else if (process.platform === 'darwin') {
-				sendLog(t('updateLaunchingInstaller', { fileName: path.basename(filePath) }))
+				sendLog(t('update.launchingInstaller', { fileName: path.basename(filePath) }))
 				const child = spawn('open', [filePath], { detached: true, stdio: 'ignore' })
 				child.unref()
 				app.quit()
 			} else {
-				sendLog(t('updateLaunchingInstaller', { fileName: path.basename(filePath) }))
+				sendLog(t('update.launchingInstaller', { fileName: path.basename(filePath) }))
 
 				let child
 				try {
@@ -398,7 +398,7 @@ export async function initIpc() {
 				}
 
 				child.on('close', code => {
-					sendLog(t('updateInstallerExited', { code: String(code ?? 'null') }))
+					sendLog(t('update.installerExited', { code: String(code ?? 'null') }))
 					try {
 						const exePath = app.getPath('exe')
 						const restarted = spawn(exePath, [], { detached: true, stdio: 'ignore' })
@@ -412,7 +412,7 @@ export async function initIpc() {
 				})
 			}
 		} catch (e: any) {
-			sendLog(t('updateInstallFailed', { error: e?.message || String(e) }), 'error')
+			sendLog(t('update.installFailed', { error: e?.message || String(e) }), 'error')
 			console.error('install-update error:', e)
 		}
 	})
@@ -426,7 +426,7 @@ export async function initIpc() {
 			return {
 				ok: false,
 				error: 'TooManyRequests',
-				message: t('cloudTooManyRequests'),
+				message: t('pluginMgr.tooManyRequests'),
 			}
 		}
 		lastPresenceUpload = now
@@ -449,7 +449,7 @@ export async function initIpc() {
 			return {
 				ok: false,
 				error: 'TooManyRequests',
-				message: t('cloudTooManyRequests'),
+				message: t('pluginMgr.tooManyRequests'),
 			}
 		}
 		lastStatusUpload = now
@@ -636,7 +636,7 @@ export async function initIpc() {
 			await shell.openExternal(url)
 			return true
 		} catch (error) {
-			sendLog(t('failedToOpenBrowser', { error: String(error) }), 'error')
+			sendLog(t('app.failedToOpenBrowser', { error: String(error) }), 'error')
 			return false
 		}
 	})
@@ -725,7 +725,7 @@ export async function initIpc() {
 			})
 		}, 2000)
 
-		sendLog(t('usedReadyClientId', { clientId: readyId }))
+		sendLog(t('ui.usedReadyClientId', { clientId: readyId }))
 		return true
 	})
 
@@ -751,7 +751,7 @@ export async function initIpc() {
 			})
 		}, 2000)
 
-		sendLog(t('usedRecentClientId', { clientId }))
+		sendLog(t('ui.usedRecentClientId', { clientId }))
 		return true
 	})
 
@@ -846,7 +846,7 @@ export async function initIpc() {
 				sendLog(msg, level as any)
 			)
 		} catch (e: any) {
-			sendLog(t('pluginMgrInstallFailedGeneric', { error: e?.message ?? String(e) }), 'error')
+			sendLog(t('pluginMgr.installFailedGeneric', { error: e?.message ?? String(e) }), 'error')
 			return { ok: false, error: e?.message ?? String(e) }
 		}
 	})
@@ -899,7 +899,7 @@ export async function initIpc() {
 				sendLog(msg, level as any)
 			)
 		} catch (e: any) {
-			sendLog(t('pluginMgrInstallFailedGeneric', { error: e?.message ?? String(e) }), 'error')
+			sendLog(t('pluginMgr.installFailedGeneric', { error: e?.message ?? String(e) }), 'error')
 			return { ok: false, error: e?.message ?? String(e) }
 		}
 	})

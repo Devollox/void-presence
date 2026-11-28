@@ -133,18 +133,17 @@
 	align-items: center;
 	gap: 4px;
 	flex-shrink: 0;
-	flex-wrap: wrap;
-	justify-content: flex-end;
 }
 
 .config-activity-btn {
 	display: inline-flex;
 	align-items: center;
+	gap: 5px;
 	height: 26px;
 	padding: 0 10px;
 	border: var(--editor-hairline) solid var(--border-secondary);
 	border-radius: var(--radius-control);
-	background-color: var(--color-bg-tertiary);
+	background-color: transparent;
 	color: var(--text-secondary);
 	font: inherit;
 	font-size: 12px;
@@ -157,8 +156,13 @@
 		border-color var(--speed-highlightFadeOut) ease;
 }
 
+.config-activity-btn:focus-visible {
+	outline: var(--focus-ring-outline);
+	outline-offset: 2px;
+}
+
 .config-activity-btn:disabled {
-	opacity: 0.5;
+	opacity: 0.4;
 	cursor: not-allowed;
 	pointer-events: none;
 }
@@ -171,32 +175,41 @@
 
 .config-activity-btn.danger {
 	color: var(--logs-error-indicator);
-	border-color: color-mix(in srgb, var(--logs-error-indicator) 25%, var(--border-secondary));
+	border-color: color-mix(in srgb, var(--logs-error-indicator) 28%, var(--border-secondary));
 	background-color: transparent;
 }
 
-.config-activity-btn.danger:active {
-	background-color: color-mix(in srgb, var(--logs-error-indicator) 10%, transparent);
+.config-activity-btn.danger:active:not(:disabled) {
+	background-color: color-mix(in srgb, var(--logs-error-indicator) 12%, transparent);
 	transition-duration: 0s;
 }
 
 @media (any-hover: hover) and (any-pointer: fine) {
-	.config-activity-card:hover {
-		background-color: var(--control-tertiary-hover);
-		transition-duration: var(--speed-highlightFadeIn);
-	}
-
 	.config-activity-btn:hover:not(:disabled) {
 		background-color: var(--control-tertiary-hover);
 		color: var(--content-highlight-color);
+		border-color: var(--border-secondary);
 		transition-duration: var(--speed-highlightFadeIn);
 	}
 
 	.config-activity-btn.danger:hover:not(:disabled) {
 		background-color: color-mix(in srgb, var(--logs-error-indicator) 10%, transparent);
 		color: var(--logs-error-indicator);
+		border-color: color-mix(in srgb, var(--logs-error-indicator) 40%, var(--border-secondary));
 		transition-duration: var(--speed-highlightFadeIn);
 	}
+}
+
+.config-activity-btn svg {
+	flex-shrink: 0;
+	display: block;
+}
+
+.config-activity-btn.icon {
+	width: 26px;
+	padding: 0;
+	justify-content: center;
+	border-color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

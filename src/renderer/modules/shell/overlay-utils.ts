@@ -22,3 +22,11 @@ export function closeOverlay(overlay: HTMLElement, onDone?: () => void): void {
 export function isOverlayOpen(overlay: HTMLElement): boolean {
 	return !overlay.hidden && !overlay.hasAttribute('data-closing')
 }
+
+export function getTopOpenOverlay(ids: string[]): HTMLElement | null {
+	for (const id of ids) {
+		const el = document.getElementById(id)
+		if (el instanceof HTMLElement && isOverlayOpen(el)) return el
+	}
+	return null
+}

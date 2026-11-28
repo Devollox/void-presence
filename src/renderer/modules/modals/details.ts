@@ -6,6 +6,9 @@ import {
 	StoredConfig,
 } from '../../../types/types'
 import { closeOverlay, openOverlay } from '../shell/overlay-utils'
+import i18n from '../core/i18n'
+
+const t = (key: string): string => i18n.t(key, { defaultValue: key })
 
 type RenderItem = CycleEntry | ImageCycleEntry | ButtonPair | PartyCycleEntry
 
@@ -21,12 +24,12 @@ function renderList(
 		empty.className = 'detail-overlay-empty'
 		empty.textContent =
 			type === 'cycles'
-				? 'No cycles saved'
+				? t('configCard.noCyclesSaved')
 				: type === 'images'
-					? 'No image configuration'
+					? t('configCard.noImageConfiguration')
 					: type === 'buttons'
-						? 'No buttons configured'
-						: 'No party configured'
+						? t('configCard.noButtonsConfigured')
+						: t('configCard.noPartyConfigured')
 		listEl.appendChild(empty)
 		return
 	}
@@ -45,11 +48,11 @@ function renderList(
 			const it = item as CycleEntry
 			const label = document.createElement('div')
 			label.className = 'config-details-item-label'
-			label.textContent = it.details || 'No details'
+			label.textContent = it.details || t('configCard.noDetails')
 
 			const sub = document.createElement('div')
 			sub.className = 'config-details-item-sub'
-			sub.textContent = it.state || 'No state'
+			sub.textContent = it.state || t('configCard.noState')
 
 			main.appendChild(label)
 			main.appendChild(sub)
@@ -58,13 +61,13 @@ function renderList(
 
 			const label = document.createElement('div')
 			label.className = 'config-details-item-label'
-			label.textContent = it.largeText || 'No large text'
+			label.textContent = it.largeText || t('configCard.noLargeText')
 
 			const largePill = document.createElement('div')
 			largePill.className = 'config-details-pill'
 			const largeLink = document.createElement('a')
 			largeLink.href = it.largeImage || '#'
-			largeLink.textContent = it.largeImage || 'No large URL'
+			largeLink.textContent = it.largeImage || t('configCard.noLargeUrl')
 			largeLink.target = '_blank'
 			largePill.appendChild(largeLink)
 
@@ -74,7 +77,7 @@ function renderList(
 			if (it.smallImage) {
 				const sub = document.createElement('div')
 				sub.className = 'config-details-item-sub'
-				sub.textContent = it.smallText || 'No small text'
+				sub.textContent = it.smallText || t('configCard.noSmallText')
 
 				const smallPill = document.createElement('div')
 				smallPill.className = 'config-details-pill'
@@ -125,11 +128,11 @@ function renderList(
 
 			const label = document.createElement('div')
 			label.className = 'config-details-item-label'
-			label.textContent = 'Party size'
+			label.textContent = t('configCard.partySize')
 
 			const sub = document.createElement('div')
 			sub.className = 'config-details-item-sub'
-			sub.textContent = `Current: ${it.sizeCurrent ?? '–'} · Max: ${it.sizeMax ?? '–'}`
+			sub.textContent = `${t('configCard.partyCurrent')}: ${it.sizeCurrent ?? '–'} · ${t('configCard.partyMax')}: ${it.sizeMax ?? '–'}`
 
 			main.appendChild(label)
 			main.appendChild(sub)
@@ -153,7 +156,7 @@ export function openConfigDetails(cfg: StoredConfig): void {
 
 	const state = cfg.state || {}
 
-	nameEl.textContent = cfg.name || 'Unnamed profile'
+	nameEl.textContent = cfg.name || t('configCard.unnamedProfile')
 	renderList(cyclesEl, state.cycles || [], 'cycles')
 	renderList(imagesEl, state.imageCycles || [], 'images')
 	renderList(buttonsEl, state.buttonPairs || [], 'buttons')

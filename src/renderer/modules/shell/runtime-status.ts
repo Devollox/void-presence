@@ -39,19 +39,19 @@ function mapCustomStatusToTooltipState(status: string): 'active' | 'warn' | 'err
 function getPresenceTooltipText(status: string): string {
 	switch (status) {
 		case 'RPC_ACTIVE':
-			return t('presenceIsBroadcasting')
+			return t('presenceState.presenceIsBroadcasting')
 		case 'RPC_CONNECTING':
-			return t('attachingRichPresence')
+			return t('presenceState.attachingRichPresence')
 		case 'RPC_SEARCHING_DISCORD':
-			return t('lookingForDiscordProcess')
+			return t('presenceState.lookingForDiscordProcess')
 		case 'RPC_RESTARTING':
-			return t('customStatusRestarting')
+			return t('presenceState.customStatusRestarting')
 		case 'RPC_DISCONNECTED':
-			return t('lostConnectionToDiscord')
+			return t('presenceState.lostConnectionToDiscord')
 		case 'RPC_NO_CLIENT_ID':
-			return t('noClientId')
+			return t('presenceState.noClientId')
 		case 'RPC_DISABLED':
-			return t('waitingToStart')
+			return t('presenceState.waitingToStart')
 		default:
 			return t('statusDotTooltip.statusUnknown')
 	}
@@ -62,13 +62,13 @@ function getCustomStatusTooltipText(status: string): string {
 		case 'CUSTOM_STATUS_READY':
 			return t('customStatus.ready')
 		case 'CUSTOM_STATUS_CONNECTING':
-			return t('updatingDiscordStatus')
+			return t('presenceState.updatingDiscordStatus')
 		case 'CUSTOM_STATUS_RESTART':
-			return t('customStatusRestarting')
+			return t('presenceState.customStatusRestarting')
 		case 'CUSTOM_STATUS_SEARCHING_DISCORD':
-			return t('lookingForDiscordProcess')
+			return t('presenceState.lookingForDiscordProcess')
 		case 'CUSTOM_STATUS_DISABLED':
-			return t('waitingToStart')
+			return t('presenceState.waitingToStart')
 		default:
 			return t('statusDotTooltip.statusUnknown')
 	}
@@ -221,28 +221,28 @@ let currentConnectionState: ConnectionState = 'offline'
 function getStatusTextMap(): Record<string, { title: string; second: string; value: string }> {
 	return {
 		IDLE: {
-			title: t('idle'),
-			second: t('waitingToStart'),
+			title: t('presenceState.idle'),
+			second: t('presenceState.waitingToStart'),
 			value: '–',
 		},
 		CONNECTING: {
-			title: t('idle'),
-			second: t('updatingDiscordStatus'),
+			title: t('presenceState.idle'),
+			second: t('presenceState.updatingDiscordStatus'),
 			value: '–',
 		},
 		RESTARTING: {
-			title: t('idle'),
-			second: t('customStatusRestarting'),
+			title: t('presenceState.idle'),
+			second: t('presenceState.customStatusRestarting'),
 			value: '–',
 		},
 		SEARCHING: {
-			title: t('idle'),
-			second: t('lookingForDiscordProcess'),
+			title: t('presenceState.idle'),
+			second: t('presenceState.lookingForDiscordProcess'),
 			value: '–',
 		},
 		DISABLED: {
-			title: t('idle'),
-			second: t('waitingToStart'),
+			title: t('presenceState.idle'),
+			second: t('presenceState.waitingToStart'),
 			value: '–',
 		},
 	}
@@ -293,13 +293,13 @@ function getLogBadgeType(rawText: string, level: string): LogBadgeType {
 function getLogLevelText(type: LogBadgeType): string {
 	switch (type) {
 		case 'error':
-			return t('logLevelError')
+			return t('logLevel.error')
 		case 'success':
-			return t('logLevelSuccess')
+			return t('logLevel.success')
 		case 'warn':
-			return t('logLevelWarn')
+			return t('logLevel.warn')
 		default:
-			return t('logLevelInfo')
+			return t('logLevel.info')
 	}
 }
 
@@ -352,7 +352,7 @@ function initializeLogsBadges(): void {
 
 function updateLogsCounter(): void {
 	if (logsCounter && logsViewList) {
-		logsCounter.textContent = logsViewList.children.length + t('entries')
+		logsCounter.textContent = logsViewList.children.length + t('ui.entries')
 	}
 }
 
@@ -390,7 +390,7 @@ export function clearLogsView(): void {
 	}
 
 	if (logsCounter) {
-		logsCounter.textContent = '0' + t('entries')
+		logsCounter.textContent = '0' + t('ui.entries')
 	}
 
 	lastErrorItem = null
@@ -490,7 +490,7 @@ export function appendLog(entry: LogEntry | string): void {
 		obj.error ||
 		(typeof entry === 'string' ? entry : JSON.stringify(entry))
 
-	const downloadText = t('updateDownloadingLog')
+	const downloadText = t('update.downloadingLog')
 	const isDownloadProgress =
 		downloadText !== 'updateDownloadingLog' &&
 		downloadText.trim().length > 0 &&
@@ -590,24 +590,24 @@ if (window.electronAPI?.onLogsClear) {
 function mapStatusToText(status: string): { chip: string; sub: string } {
 	switch (status) {
 		case 'RPC_DISABLED':
-			return { chip: t('idle'), sub: t('waitingToStart') }
+			return { chip: t('presenceState.idle'), sub: t('presenceState.waitingToStart') }
 		case 'RPC_SEARCHING_DISCORD':
 			return {
-				chip: t('searchingDiscordProcess'),
-				sub: t('lookingForDiscordProcess'),
+				chip: t('presenceState.searching'),
+				sub: t('presenceState.lookingForDiscordProcess'),
 			}
 		case 'RPC_CONNECTING':
-			return { chip: t('connecting'), sub: t('attachingRichPresence') }
+			return { chip: t('presenceState.connecting'), sub: t('presenceState.attachingRichPresence') }
 		case 'RPC_ACTIVE':
-			return { chip: t('active'), sub: t('presenceIsBroadcasting') }
+			return { chip: t('presenceState.active'), sub: t('presenceState.presenceIsBroadcasting') }
 		case 'RPC_RESTARTING':
-			return { chip: t('restarting'), sub: t('customStatusRestarting') }
+			return { chip: t('presenceState.restarting'), sub: t('presenceState.customStatusRestarting') }
 		case 'RPC_DISCONNECTED':
-			return { chip: t('disconnected'), sub: t('lostConnectionToDiscord') }
+			return { chip: t('presenceState.disconnected'), sub: t('presenceState.lostConnectionToDiscord') }
 		case 'RPC_NO_CLIENT_ID':
-			return { chip: t('noClient'), sub: t('noClientId') }
+			return { chip: t('presenceState.noClient'), sub: t('presenceState.noClientId') }
 		default:
-			return { chip: t('unknown'), sub: status || '' }
+			return { chip: t('presenceState.unknown'), sub: status || '' }
 	}
 }
 
@@ -617,20 +617,20 @@ function mapStatusCustomToText(status: string): {
 } {
 	switch (status) {
 		case 'CUSTOM_STATUS_DISABLED':
-			return { chip: t('idle'), sub: t('waitingToStart') }
+			return { chip: t('presenceState.idle'), sub: t('presenceState.waitingToStart') }
 		case 'CUSTOM_STATUS_CONNECTING':
-			return { chip: t('connecting'), sub: t('updatingDiscordStatus') }
+			return { chip: t('presenceState.connecting'), sub: t('presenceState.updatingDiscordStatus') }
 		case 'CUSTOM_STATUS_RESTART':
-			return { chip: t('restarting'), sub: t('customStatusRestarting') }
+			return { chip: t('presenceState.restarting'), sub: t('presenceState.customStatusRestarting') }
 		case 'CUSTOM_STATUS_READY':
-			return { chip: t('active'), sub: t('active') }
+			return { chip: t('presenceState.active'), sub: t('presenceState.active') }
 		case 'CUSTOM_STATUS_SEARCHING_DISCORD':
 			return {
-				chip: t('searchingDiscordProcess'),
-				sub: t('lookingForDiscordProcess'),
+				chip: t('presenceState.searching'),
+				sub: t('presenceState.lookingForDiscordProcess'),
 			}
 		default:
-			return { chip: t('unknown'), sub: status || '' }
+			return { chip: t('presenceState.unknown'), sub: status || '' }
 	}
 }
 
@@ -695,12 +695,12 @@ export function updateInfo(payload: RichPresencePayload | null): void {
 	}
 
 	if (!payload) {
-		if (title) title.textContent = t('idle')
-		if (sub) sub.textContent = t('waitingForDiscord')
+		if (title) title.textContent = t('presenceState.idle')
+		if (sub) sub.textContent = t('presenceState.waitingForDiscord')
 		infoButtons.textContent = '–'
 		infoObject.textContent = '–'
 		infoDetails.textContent = '–'
-		infoStatus.textContent = t('waitingToStart')
+		infoStatus.textContent = t('presenceState.waitingToStart')
 
 		activityStartMs = null
 		stopUptimeTimer()
@@ -708,18 +708,18 @@ export function updateInfo(payload: RichPresencePayload | null): void {
 		return
 	}
 
-	if (title) title.textContent = payload.details || t('richPresence')
+	if (title) title.textContent = payload.details || t('presenceState.richPresence')
 	if (sub) sub.textContent = payload.state || ''
 
 	const buttonsText =
 		payload.buttons && payload.buttons.length
 			? payload.buttons.map(button => button.label).join(' - ')
-			: t('none')
+			: t('presenceState.none')
 
 	infoButtons.textContent = buttonsText
 	infoObject.textContent = payload.details || '–'
 	infoDetails.textContent = payload.state || '–'
-	infoStatus.textContent = t('active')
+	infoStatus.textContent = t('presenceState.active')
 
 	if (activityStartMs === null) {
 		activityStartMs = Date.now()
@@ -801,7 +801,7 @@ export function updateStatusText(text: string | null): void {
 		return
 	}
 
-	if (titleBlock) titleBlock.textContent = t('statusSettings')
+	if (titleBlock) titleBlock.textContent = t('ui.statusSettings')
 	if (secondBlock) secondBlock.textContent = text
 	if (element) element.textContent = text
 }

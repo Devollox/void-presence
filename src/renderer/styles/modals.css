@@ -17,6 +17,7 @@
 	inset: 0;
 	background-color: rgba(0, 0, 0, 0.45);
 	animation: detail-backdrop-in var(--speed-regularTransition) var(--ease-out-cubic) forwards;
+	cursor: default;
 }
 
 .detail-overlay[data-closing] .detail-overlay-backdrop {
@@ -48,7 +49,7 @@
 	align-items: center;
 	justify-content: space-between;
 	flex-shrink: 0;
-	padding: 20px 16px 14px;
+	padding: 20px 16px 12px;
 	border-bottom: var(--editor-hairline) solid var(--border-secondary);
 }
 
@@ -57,13 +58,13 @@
 	flex-direction: column;
 	gap: 2px;
 	min-width: 0;
+	flex: 1;
 }
 
 .detail-overlay-eyebrow {
 	font-size: 11px;
 	font-weight: 600;
 	letter-spacing: 0.05em;
-	text-transform: uppercase;
 	color: var(--text-tertiary);
 }
 
@@ -101,6 +102,14 @@
 	outline-offset: 2px;
 }
 
+@media (any-hover: hover) and (any-pointer: fine) {
+	.detail-overlay-close:hover {
+		background-color: var(--control-tertiary-hover);
+		color: var(--content-highlight-color);
+		transition-duration: var(--speed-highlightFadeIn);
+	}
+}
+
 .detail-overlay-body {
 	flex: 1;
 	min-height: 0;
@@ -121,7 +130,6 @@
 .detail-overlay-section-title {
 	font-size: 11px;
 	font-weight: 600;
-	text-transform: uppercase;
 	letter-spacing: 0.05em;
 	color: var(--text-tertiary);
 	padding: 8px 8px 4px;
@@ -129,8 +137,10 @@
 }
 
 .detail-overlay-card {
+	border: var(--editor-hairline) solid var(--border-secondary);
+	border-radius: var(--radius-card);
+	background-color: var(--color-bg-secondary);
 	overflow: hidden;
-	margin-left: 8px;
 }
 
 .detail-overlay-list {
@@ -151,10 +161,9 @@
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: 16px;
-	min-height: 48px;
+	min-height: 44px;
 	padding: 10px 16px;
 	border-bottom: var(--editor-hairline) solid var(--border-secondary);
-	transition: background-color var(--speed-highlightFadeOut) ease;
 }
 
 .config-details-item:last-child {
@@ -209,14 +218,13 @@
 	border-radius: var(--radius-badge);
 	background-color: var(--color-bg-tertiary);
 	border: var(--editor-hairline) solid var(--border-secondary);
+	transition: color var(--speed-highlightFadeOut) ease;
 }
 
-.config-details-empty {
-	padding: 24px 16px;
-	font-size: 13px;
-	font-weight: 450;
-	color: var(--text-tertiary);
-	text-align: center;
+@media (any-hover: hover) and (any-pointer: fine) {
+	.config-details-pill a:hover {
+		color: var(--content-highlight-color);
+	}
 }
 
 .detail-overlay-actions {
@@ -226,13 +234,13 @@
 	padding: 8px;
 }
 
-.detail-overlay-confirm-btn {
+.modal-btn {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: 6px;
 	width: 100%;
-	height: 36px;
+	height: 34px;
 	padding: 0 16px;
 	border: var(--editor-hairline) solid var(--border-secondary);
 	border-radius: var(--radius-control);
@@ -245,18 +253,53 @@
 	white-space: nowrap;
 	transition:
 		background-color var(--speed-highlightFadeOut) ease,
+		border-color var(--speed-highlightFadeOut) ease,
 		color var(--speed-highlightFadeOut) ease;
 }
 
-.detail-overlay-confirm-btn:disabled {
-	opacity: 0.5;
+.modal-btn:focus-visible {
+	outline: var(--focus-ring-outline);
+	outline-offset: 2px;
+}
+
+.modal-btn:disabled {
+	opacity: 0.4;
 	cursor: not-allowed;
 	pointer-events: none;
 }
 
-.detail-overlay-confirm-btn:active:not(:disabled) {
+.modal-btn:active:not(:disabled) {
 	background-color: var(--control-tertiary-selected);
 	transition-duration: 0s;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+	.modal-btn:hover:not(:disabled) {
+		background-color: var(--control-tertiary-hover);
+		transition-duration: var(--speed-highlightFadeIn);
+	}
+}
+
+.modal-btn--primary {
+	background-color: var(--color-bg-quaternary);
+	border-color: var(--border-secondary);
+}
+
+.modal-btn--danger {
+	color: var(--logs-error-indicator);
+	border-color: color-mix(in srgb, var(--logs-error-indicator) 28%, var(--border-secondary));
+	background-color: transparent;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+	.modal-btn--danger:hover:not(:disabled) {
+		background-color: color-mix(in srgb, var(--logs-error-indicator) 10%, transparent);
+		color: var(--logs-error-indicator);
+	}
+}
+
+.modal-btn--danger:active:not(:disabled) {
+	background-color: color-mix(in srgb, var(--logs-error-indicator) 14%, transparent);
 }
 
 .rpc-button {
@@ -265,7 +308,7 @@
 	justify-content: center;
 	gap: 6px;
 	width: 100%;
-	height: 36px;
+	height: 34px;
 	padding: 0 16px;
 	border: var(--editor-hairline) solid var(--border-secondary);
 	border-radius: var(--radius-control);
@@ -281,8 +324,13 @@
 		color var(--speed-highlightFadeOut) ease;
 }
 
+.rpc-button:focus-visible {
+	outline: var(--focus-ring-outline);
+	outline-offset: 2px;
+}
+
 .rpc-button:disabled {
-	opacity: 0.5;
+	opacity: 0.4;
 	cursor: not-allowed;
 	pointer-events: none;
 }
@@ -292,11 +340,18 @@
 	transition-duration: 0s;
 }
 
+@media (any-hover: hover) and (any-pointer: fine) {
+	.rpc-button:hover:not(:disabled) {
+		background-color: var(--control-tertiary-hover);
+		transition-duration: var(--speed-highlightFadeIn);
+	}
+}
+
 .import-body {
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
-	padding: 14px 14px;
+	padding: 14px;
 	font-size: 13px;
 	font-weight: 450;
 	line-height: 1.5;
@@ -322,22 +377,63 @@
 	color: var(--text-tertiary);
 }
 
-@media (any-hover: hover) and (any-pointer: fine) {
-	.detail-overlay-close:hover {
-		background-color: var(--control-tertiary-hover);
-		color: var(--content-highlight-color);
-		transition-duration: var(--speed-highlightFadeIn);
-	}
+#update-changelog {
+	overflow: hidden;
+}
 
-	.detail-overlay-confirm-btn:hover:not(:disabled),
-	.rpc-button:hover:not(:disabled) {
-		background-color: var(--control-tertiary-hover);
-		transition-duration: var(--speed-highlightFadeIn);
-	}
+#update-changelog ul {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 6px 0 0;
+	padding: 0;
+	list-style: none;
+}
 
-	.config-details-pill a:hover {
-		color: var(--content-highlight-color);
-	}
+#update-changelog ul li {
+	position: relative;
+	padding-left: 13px;
+	font-size: 12px;
+	font-weight: 450;
+	color: var(--text-secondary);
+	line-height: 1.55;
+}
+
+#update-changelog ul li::before {
+	content: '';
+	position: absolute;
+	left: 1px;
+	top: 8px;
+	width: 3px;
+	height: 3px;
+	border-radius: 50%;
+	background-color: var(--text-tertiary);
+}
+
+#update-changelog h2,
+#update-changelog h3 {
+	margin: 8px 0 2px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--content-highlight-color);
+}
+
+#update-changelog p {
+	margin: 4px 0 0;
+	font-size: 12px;
+	font-weight: 450;
+	color: var(--text-secondary);
+	line-height: 1.55;
+}
+
+#update-changelog code {
+	font-family: var(--font-monospace);
+	font-size: 11px;
+	padding: 1px 4px;
+	border-radius: var(--radius-badge);
+	background-color: var(--color-bg-tertiary);
+	border: var(--editor-hairline) solid var(--border-secondary);
+	color: var(--text-secondary);
 }
 
 @keyframes detail-backdrop-in {
@@ -380,7 +476,7 @@
 	.detail-overlay-backdrop,
 	.detail-overlay-panel,
 	.detail-overlay-close,
-	.detail-overlay-confirm-btn,
+	.modal-btn,
 	.rpc-button {
 		transition: none;
 		animation: none;

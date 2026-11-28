@@ -53,7 +53,7 @@ export async function checkForUpdates({ log }: { log: boolean }) {
 		const changelogMd: string = (data.body || '').trim()
 
 		if (latest === current) {
-			sendLog(t('currentVersion', { version: current }))
+			sendLog(t('app.version', { version: current }))
 			return null
 		}
 
@@ -92,7 +92,7 @@ export async function checkForUpdates({ log }: { log: boolean }) {
 
 		return info
 	} catch (e: any) {
-		sendLog(t('updateCheckFailed', { error: e?.message || String(e) }))
+		sendLog(t('update.checkFailed', { error: e?.message || String(e) }))
 		return null
 	}
 }
@@ -120,11 +120,11 @@ export async function downloadFile(url: string, version: string): Promise<{ file
 	const installDir = getInstallDir()
 	const filePath = path.join(installDir, fileName)
 
-	sendLog(t('updateDownloadStarted', { fileName }))
+	sendLog(t('update.downloadStarted', { fileName }))
 
 	const response = await fetch(url)
 	if (!response.ok) {
-		throw new Error(t('updateHttpError', { status: String(response.status) }))
+		throw new Error(t('update.httpError', { status: String(response.status) }))
 	}
 
 	const file = fs.createWriteStream(filePath)
@@ -133,7 +133,7 @@ export async function downloadFile(url: string, version: string): Promise<{ file
 	let downloaded = 0
 
 	if (!reader) {
-		throw new Error(t('updateFailedReader'))
+		throw new Error(t('update.failedReader'))
 	}
 
 	while (true) {
@@ -146,7 +146,7 @@ export async function downloadFile(url: string, version: string): Promise<{ file
 		if (total) {
 			const mb = Math.round(downloaded / 1024 / 1024)
 			const percent = Math.round((downloaded / total) * 100)
-			sendLog(t('updateDownloading', { mb: String(mb), percent: String(percent) }))
+			sendLog(t('update.downloading', { mb: String(mb), percent: String(percent) }))
 		}
 	}
 
@@ -157,10 +157,10 @@ export async function downloadFile(url: string, version: string): Promise<{ file
 				const minSizeBytes = process.platform === 'win32' ? 50 * 1024 * 1024 : 1 * 1024 * 1024
 				if (err || stats.size < minSizeBytes) {
 					if (fs.existsSync(filePath)) fs.unlinkSync(filePath)
-					reject(new Error(t('updateInvalidExe', { size: String(stats?.size || 0) })))
+					reject(new Error(t('update.invalidExe', { size: String(stats?.size || 0) })))
 				} else {
 					const mb = Math.round(stats.size / 1024 / 1024)
-					sendLog(t('updateDownloaded', { mb: String(mb) }))
+					sendLog(t('update.downloaded', { mb: String(mb) }))
 					resolve({ filePath })
 				}
 			})

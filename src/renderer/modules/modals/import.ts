@@ -2,6 +2,7 @@ import { CustomStatusItem, FullState } from '../../../types/types'
 import { renderConfigs } from '../config-page/config-render'
 import { getConfigs, setConfigs } from '../config-page/config-storage'
 import { setupToasts } from '../config/toasts'
+import i18n from '../core/i18n'
 import { renderStatusProfiles } from '../status-page/status-render'
 import { addStatusProfileFromItems } from '../status-page/status-storage'
 import { getStatusProfiles, setStatusProfiles } from '../status-page/status-storage'
@@ -47,7 +48,9 @@ export function importJsonPayload(parsed: unknown, baseName?: string): void {
 	const { showConfigImportedToast } = setupToasts()
 
 	if (isStatusArray(parsed)) {
-		const name = baseName || 'Imported status'
+		const name =
+			baseName ||
+			i18n.t('ui.importedStatus', { defaultValue: 'Imported status' })
 		const createdAt = addStatusProfileFromItems(name, parsed)
 		renderStatusProfiles()
 
@@ -67,7 +70,9 @@ export function importJsonPayload(parsed: unknown, baseName?: string): void {
 	}
 
 	if (isStatusObject(parsed)) {
-		const name = baseName || 'Imported status'
+		const name =
+			baseName ||
+			i18n.t('ui.importedStatus', { defaultValue: 'Imported status' })
 		const obj = parsed as { statusCycles: CustomStatusItem[] }
 		const createdAt = addStatusProfileFromItems(name, obj.statusCycles)
 		renderStatusProfiles()
@@ -111,7 +116,7 @@ export function importJsonPayload(parsed: unknown, baseName?: string): void {
 			baseName ||
 			(nameInput instanceof HTMLInputElement && nameInput.value.trim()
 				? nameInput.value.trim()
-				: 'Imported profile')
+				: i18n.t('ui.importedProfile', { defaultValue: 'Imported profile' }))
 
 		const createdAt = new Date().toISOString()
 
@@ -148,7 +153,8 @@ export function importConfigFromFile(file: File): void {
 			const baseName =
 				nameInput instanceof HTMLInputElement && nameInput.value.trim()
 					? nameInput.value.trim()
-					: file.name.replace(/\.[^.]+$/, '') || 'Imported profile'
+					: file.name.replace(/\.[^.]+$/, '') ||
+				  i18n.t('ui.importedProfile', { defaultValue: 'Imported profile' })
 
 			importJsonPayload(parsed, baseName)
 		} catch (err) {

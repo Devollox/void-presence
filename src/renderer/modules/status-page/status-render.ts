@@ -23,7 +23,7 @@ function createStatusCard(
 ): void {
 	const items: CustomStatusItem[] = Array.isArray(profile.items) ? profile.items : []
 
-	const preview = items.length > 0 ? `${items[0].text || ''}`.slice(0, 40) || '...' : 'Empty'
+	const preview = items.length > 0 ? `${items[0].text || ''}`.slice(0, 40) || '...' : t('configCard.empty')
 
 	const card = document.createElement('div')
 	card.className = 'config-activity-card'
@@ -38,7 +38,7 @@ function createStatusCard(
 
 	const title = document.createElement('div')
 	title.className = 'config-activity-title'
-	title.textContent = profile.name || 'Unnamed status profile'
+	title.textContent = profile.name || t('configCard.unnamedStatusProfile')
 
 	const line1 = document.createElement('div')
 	line1.className = 'config-activity-line'
@@ -46,7 +46,7 @@ function createStatusCard(
 
 	const line2 = document.createElement('div')
 	line2.className = 'config-activity-line'
-	line2.textContent = `${items.length} statuses`
+	line2.textContent = t('configCard.statuses', { count: items.length })
 
 	const footer = document.createElement('div')
 	footer.className = 'config-activity-footer'
@@ -79,8 +79,9 @@ function createStatusCard(
 	exportBtn.textContent = t('export')
 
 	const delBtn = document.createElement('button')
-	delBtn.className = 'config-activity-btn danger'
-	delBtn.textContent = t('deleteBtn')
+	delBtn.className = 'config-activity-btn danger icon'
+	delBtn.setAttribute('aria-label', t('deleteBtn'))
+	delBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>`
 
 	loadBtn.addEventListener('click', async e => {
 		e.preventDefault()
@@ -150,7 +151,7 @@ function createStatusCard(
 
 			try {
 				uploadBtn.disabled = true
-				uploadBtn.textContent = 'uploading...'
+				uploadBtn.textContent = t('uploading')
 
 				const safeItems = deepCloneStatusItems(items)
 

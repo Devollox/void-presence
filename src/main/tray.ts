@@ -3,6 +3,7 @@ import * as path from 'path'
 import { stopDiscordRich } from '../discord'
 import { startDiscordRichLogic } from './ipc'
 import { sendStatus } from './logging'
+import { t } from './translations'
 import { checkForUpdates } from './updates'
 import { getMainWindow } from './window'
 
@@ -33,15 +34,15 @@ function showOrCreateWindow(create: () => void) {
 
 export function createTray(createWindow: () => void, markQuitting: () => void) {
 	const contextMenu = Menu.buildFromTemplate([
-		{ label: 'Void Presence', enabled: false },
+		{ label: t('tray.appName'), enabled: false },
 		{ type: 'separator' },
 		{
-			label: 'Show Window',
+			label: t('tray.showWindow'),
 			accelerator: 'CmdOrCtrl+,',
 			click: () => showOrCreateWindow(createWindow),
 		},
 		{
-			label: 'Restart Presence',
+			label: t('tray.restartPresence'),
 			accelerator: 'CmdOrCtrl+R',
 			click: async () => {
 				const win = getMainWindow() || BrowserWindow.getAllWindows()[0]
@@ -55,7 +56,7 @@ export function createTray(createWindow: () => void, markQuitting: () => void) {
 			},
 		},
 		{
-			label: 'Stop Presence',
+			label: t('tray.stopPresence'),
 			accelerator: 'CmdOrCtrl+D',
 			click: async () => {
 				const win = getMainWindow() || BrowserWindow.getAllWindows()[0]
@@ -66,7 +67,7 @@ export function createTray(createWindow: () => void, markQuitting: () => void) {
 		},
 		{ type: 'separator' },
 		{
-			label: 'Check Updates',
+			label: t('tray.checkUpdates'),
 			accelerator: 'CmdOrCtrl+U',
 			click: () => {
 				showOrCreateWindow(createWindow)
@@ -75,7 +76,7 @@ export function createTray(createWindow: () => void, markQuitting: () => void) {
 		},
 		{ type: 'separator' },
 		{
-			label: 'Quit',
+			label: t('tray.quit'),
 			accelerator: 'CmdOrCtrl+Q',
 			click: () => {
 				markQuitting()

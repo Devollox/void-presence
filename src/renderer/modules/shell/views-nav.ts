@@ -1,4 +1,6 @@
-﻿const STORAGE_KEY = 'desktop-tabs-v1'
+﻿import { t } from 'i18next'
+
+const STORAGE_KEY = 'desktop-tabs-v1'
 const RESET_FLAG_KEY = 'desktop-tabs-reset-v1'
 
 const DEFAULT_OPEN_TABS = ['presence', 'settings']
@@ -383,7 +385,9 @@ export default function setupViewsNavigation(): void {
 
 				const title = document.createElement('span')
 				title.className = 'desktop-tab-title'
+				const i18nTabTitle = sidebarButton.dataset.i18nTabTitle
 				title.textContent =
+					(i18nTabTitle ? t(i18nTabTitle) : null) ||
 					sidebarButton.dataset.tabTitle ||
 					sidebarButton.querySelector('.sidebar-item-label')?.textContent?.trim() ||
 					page

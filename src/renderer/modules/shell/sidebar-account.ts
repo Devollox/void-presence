@@ -1,4 +1,5 @@
 import { SidebarAccount } from 'src/types/types'
+import i18n from '../core/i18n'
 import { syncSidebarCollapsibleStates } from './view-sidebar'
 
 let wasConnected: boolean | null = null
@@ -47,12 +48,14 @@ export function syncSidebarAccount(
 	}
 
 	if (!connected) {
-		name.textContent = 'Your account'
+		name.textContent = i18n.t('account.yourAccount', { defaultValue: 'Your account' })
 		name.removeAttribute('title')
 		return
 	}
 
-	const displayName = account?.authorName?.trim() || 'Your account'
+	const displayName =
+		account?.authorName?.trim() ||
+		i18n.t('account.yourAccount', { defaultValue: 'Your account' })
 
 	name.textContent = displayName
 

@@ -1,3 +1,5 @@
+import i18n from '../core/i18n'
+
 const API_URL = 'https://api.github.com/repos/Devollox/void-presence/releases?per_page=10&page='
 const CACHE_KEY = 'vp_changelogs_v2'
 const UNREAD_KEY = 'vp_changelog_read_id'
@@ -185,7 +187,11 @@ function buildEntry(release: Release, isLatest: boolean, delay: number): HTMLEle
 		: release.prerelease
 			? 'changelog-entry-tag changelog-entry-tag--pre'
 			: 'changelog-entry-tag'
-	const tagLabel = isLatest ? 'latest' : release.prerelease ? 'pre' : 'release'
+	const tagLabel = isLatest
+		? i18n.t('changelogs.tagLatest', { defaultValue: 'latest' })
+		: release.prerelease
+			? i18n.t('changelogs.tagPre', { defaultValue: 'pre' })
+			: i18n.t('changelogs.tagRelease', { defaultValue: 'release' })
 
 	entry.innerHTML = `
 <div class="changelog-entry-meta">
@@ -245,7 +251,13 @@ export function setupChangelogsPage(): void {
 
 			if (releases.length === 0) {
 				exhausted = true
-				if (page === 1) showState('No releases found', 'Check back later or open GitHub.')
+				if (page === 1)
+					showState(
+						i18n.t('changelogs.noReleasesFound', { defaultValue: 'No releases found' }),
+						i18n.t('changelogs.checkBackLater', {
+							defaultValue: 'Check back later or open GitHub.',
+						})
+					)
 				return
 			}
 
@@ -269,7 +281,12 @@ export function setupChangelogsPage(): void {
 			if (releases.length < 10) exhausted = true
 		} catch {
 			if (page === 1)
-				showState('Could not load releases', 'Check your internet connection and try again.')
+				showState(
+					i18n.t('changelogs.couldNotLoad', { defaultValue: 'Could not load releases' }),
+					i18n.t('changelogs.checkConnection', {
+						defaultValue: 'Check your internet connection and try again.',
+					})
+				)
 		} finally {
 			if (page === 1) setLoading(false)
 			fetching = false

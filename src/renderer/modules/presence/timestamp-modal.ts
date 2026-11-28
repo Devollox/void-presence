@@ -1,3 +1,5 @@
+import i18n from '../core/i18n'
+
 let initialized = false
 
 export function openTimestampModal(): void {
@@ -59,8 +61,23 @@ export function updateTimestampSummary(): void {
 	if (!summary) return
 	const mode = localStorage.getItem('timestampMode') || 'now'
 	const nowMode = localStorage.getItem('nowMode') || 'plain'
-	const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-	summary.textContent = mode === 'now' ? `${cap(mode)} · ${cap(nowMode)}` : cap(mode)
+
+	const modeLabels: Record<string, string> = {
+		now: i18n.t('activity.now'),
+		range: i18n.t('activity.range'),
+		persist: i18n.t('activity.persist'),
+	}
+	const nowModeLabels: Record<string, string> = {
+		plain: i18n.t('activity.plain'),
+		progress: i18n.t('activity.progress'),
+		cycles: i18n.t('activity.cycles'),
+	}
+
+	const modeLabel = modeLabels[mode] ?? mode
+	const nowModeLabel = nowModeLabels[nowMode] ?? nowMode
+
+	summary.textContent =
+		mode === 'now' ? `${modeLabel} · ${nowModeLabel}` : modeLabel
 }
 
 export function setupTimestampModal(): void {

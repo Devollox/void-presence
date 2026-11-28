@@ -21,15 +21,34 @@ export function applyLanguage(lang: string): void {
 
 	document.querySelectorAll('[data-i18n]').forEach(el => {
 		const key = el.getAttribute('data-i18n')
-
 		if (key) {
 			el.textContent = i18n.t(key)
 		}
 	})
 
+	document.querySelectorAll<HTMLElement>('[data-i18n-tooltip]').forEach(el => {
+		const key = el.getAttribute('data-i18n-tooltip')
+		if (key) {
+			el.setAttribute('data-tooltip', i18n.t(key))
+		}
+	})
+
+	document.querySelectorAll<HTMLElement>('[data-i18n-aria-label]').forEach(el => {
+		const key = el.getAttribute('data-i18n-aria-label')
+		if (key) {
+			el.setAttribute('aria-label', i18n.t(key))
+		}
+	})
+
+	document.querySelectorAll<HTMLInputElement>('[data-i18n-placeholder]').forEach(el => {
+		const key = el.getAttribute('data-i18n-placeholder')
+		if (key) {
+			el.placeholder = i18n.t(key)
+		}
+	})
+
 	document.querySelectorAll<HTMLElement>('.timestamp-mode-btn[data-language]').forEach(btn => {
 		const btnLang = btn.getAttribute('data-language')
-
 		btn.setAttribute('data-active', btnLang === lang ? 'true' : 'false')
 	})
 }

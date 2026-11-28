@@ -1010,10 +1010,6 @@
 	margin: 0;
 }
 
-.sidebar-section--nested .sidebar-section-header {
-	margin-bottom: 0;
-}
-
 .sidebar-section--nested > .sidebar-section-header > .sidebar-section-toggle {
 	height: 28px;
 	width: 100%;

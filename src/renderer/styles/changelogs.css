@@ -9,6 +9,7 @@
 .changelogs-toolbar,
 .page-toolbar {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 6px;
 	padding: 20px 0 28px;

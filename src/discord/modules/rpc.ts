@@ -1,4 +1,4 @@
-﻿import { exec } from 'child_process'
+import { exec } from 'child_process'
 import rpc from 'discord-rpc'
 import {
 	readClientConfig,
@@ -79,7 +79,7 @@ async function savePersistOffsetIfNeeded() {
 		)
 		await setTimestampConfig(currentTimestampConfig)
 	} catch (e: any) {
-		sendLog?.(t('persistOffsetSaveError', { error: e?.message || String(e) }), 'warn')
+		sendLog?.(t('persist.offsetSaveError', { error: e?.message || String(e) }), 'warn')
 	}
 }
 
@@ -163,13 +163,13 @@ export default function startDiscordRich(sendPayload: (payload: RpcPayload) => v
 		if (!clientId || !cyclesConfig.entries.length) {
 			isConnecting = false
 			sendStatus('RPC_NO_CLIENT_ID')
-			if (sendLog) sendLog(t('rpcNoClientId'), 'warn')
+			if (sendLog) sendLog(t('rpc.noClientId'), 'warn')
 			return
 		}
 
 		sendStatus('RPC_CONNECTING')
 		if (!hasLoggedConnectingOnce && sendLog) {
-			sendLog(t('rpcConnecting', { clientId }), 'info')
+			sendLog(t('rpc.connecting', { clientId }), 'info')
 			hasLoggedConnectingOnce = true
 		}
 
@@ -238,7 +238,7 @@ export default function startDiscordRich(sendPayload: (payload: RpcPayload) => v
 			try {
 				await setTimestampConfig(timestampConfig)
 			} catch (e: any) {
-				sendLog?.(t('persistOffsetUpdateError', { error: e?.message || String(e) }), 'warn')
+				sendLog?.(t('persist.offsetUpdateError', { error: e?.message || String(e) }), 'warn')
 			}
 		}
 
@@ -317,7 +317,7 @@ export default function startDiscordRich(sendPayload: (payload: RpcPayload) => v
 			await (localClient as any)
 				.request('SET_ACTIVITY', { pid: process.pid, activity })
 				.catch((e: any) => {
-					sendLog?.(t('rpcActivityError', { error: e?.message || String(e) }), 'error')
+					sendLog?.(t('rpc.activityError', { error: e?.message || String(e) }), 'error')
 				})
 
 			await updatePersistOffset()
@@ -381,7 +381,7 @@ export default function startDiscordRich(sendPayload: (payload: RpcPayload) => v
 			isSearchingDiscord = false
 			timeCycleIndex = 0
 
-			if (sendLog) sendLog(t('rpcReady'), 'success')
+			if (sendLog) sendLog(t('rpc.ready'), 'success')
 			sendStatus('RPC_ACTIVE')
 
 			subscribeToUpdates(() => {
@@ -396,7 +396,7 @@ export default function startDiscordRich(sendPayload: (payload: RpcPayload) => v
 			if (isStopped || sessionId !== currentSessionId) return
 			isConnecting = false
 			sendStatus('RPC_DISCONNECTED')
-			if (hasEverBeenReady && sendLog) sendLog(t('rpcDisconnected'), 'warn')
+			if (hasEverBeenReady && sendLog) sendLog(t('rpc.disconnected'), 'warn')
 			if (restartTimer) clearTimeout(restartTimer)
 			restartTimer = setTimeout(findAndRestartProcess, 5000)
 		})
@@ -406,7 +406,7 @@ export default function startDiscordRich(sendPayload: (payload: RpcPayload) => v
 			isConnecting = false
 			sendStatus('RPC_DISCONNECTED')
 			if (hasEverBeenReady && sendLog)
-				sendLog(t('rpcLoginError', { error: e?.message || String(e) }), 'error')
+				sendLog(t('rpc.loginError', { error: e?.message || String(e) }), 'error')
 			if (restartTimer) clearTimeout(restartTimer)
 			restartTimer = setTimeout(findAndRestartProcess, 5000)
 		})
@@ -420,7 +420,7 @@ export default function startDiscordRich(sendPayload: (payload: RpcPayload) => v
 				suppressFirstLoginError ||
 				(msg.includes('Could not connect') && isSearchingDiscord && Date.now() - lastReadyAt > 2000)
 			if (!shouldSuppress && sendLog)
-				sendLog(t('rpcLoginError', { error: msg || String(e) }), 'error')
+				sendLog(t('rpc.loginError', { error: msg || String(e) }), 'error')
 			if (restartTimer) clearTimeout(restartTimer)
 			restartTimer = setTimeout(findAndRestartProcess, 5000)
 		})

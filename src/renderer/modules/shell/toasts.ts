@@ -1,3 +1,5 @@
+import i18n from '../core/i18n'
+
 export interface ToastOptions {
 	undoLabel?: string
 	onUndo?: () => void
@@ -19,7 +21,7 @@ export function showToast(message: string, options?: ToastOptions): void {
 
 	const duration = options?.duration ?? 5000
 	const onUndo = options?.onUndo
-	const undoLabel = options?.undoLabel ?? 'Undo'
+	const undoLabel = options?.undoLabel ?? i18n.t('ui.undo', { defaultValue: 'Undo' })
 	const key = options?.key
 
 	if (key) {

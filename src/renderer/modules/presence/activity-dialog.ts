@@ -1,3 +1,5 @@
+import i18n from '../core/i18n'
+
 let initialized = false
 
 export function openActivityDialog(): void {
@@ -59,12 +61,12 @@ export function updateActivityTypeSummary(): void {
 	if (!summary) return
 	const type = localStorage.getItem('activityType') || 'playing'
 	const labels: Record<string, string> = {
-		playing: 'Playing',
-		watching: 'Watching',
-		listening: 'Listening',
-		competing: 'Competing',
+		playing: i18n.t('activity.playing'),
+		watching: i18n.t('activity.watching'),
+		listening: i18n.t('activity.listening'),
+		competing: i18n.t('activity.competing'),
 	}
-	summary.textContent = labels[type] ?? 'Playing'
+	summary.textContent = labels[type] ?? i18n.t('activity.playing')
 }
 
 export function setupActivityDialog(): void {

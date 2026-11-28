@@ -14,11 +14,13 @@ export function setupToasts() {
 
 	const showPluginSavedToast = ({ message }: { message: string }) => showToast(message)
 
-	const showConfigCopiedToast = () => showToast(t('toasts.clientIdCopied'), { key: 'client-id-copied' })
+	const showConfigCopiedToast = () =>
+		showToast(t('toasts.clientIdCopied'), { key: 'client-id-copied' })
 
 	const showConfigLoadedToast = () => showToast(t('toasts.configLoaded'), { key: 'config-loaded' })
 
-	const showConfigUpLoadedToast = () => showToast(t('toasts.configUploaded'), { key: 'config-uploaded' })
+	const showConfigUpLoadedToast = () =>
+		showToast(t('toasts.configUploaded'), { key: 'config-uploaded' })
 
 	const showConfigImportedToast = (options?: ToastOptions) =>
 		showToast(t('toasts.configImported'), options)
@@ -30,9 +32,11 @@ export function setupToasts() {
 
 	const showBlocksToast = () => showToast(t('toasts.changesSaved'), { key: 'changes-saved' })
 
-	const showRestartPresnceToast = () => showToast(t('toasts.restartPresence'), { key: 'restart-presence' })
+	const showRestartPresnceToast = () =>
+		showToast(t('toasts.restartPresence'), { key: 'restart-presence' })
 
-	const showRestartStatusToast = () => showToast(t('toasts.restartStatus'), { key: 'restart-status' })
+	const showRestartStatusToast = () =>
+		showToast(t('toasts.restartStatus'), { key: 'restart-status' })
 
 	const showStopPresnceToast = () => showToast(t('toasts.stopPresence'), { key: 'stop-presence' })
 

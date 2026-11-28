@@ -1,4 +1,5 @@
-﻿import { setupConfigPage } from './modules/config-page/config-page'
+﻿import i18n from './modules/core/i18n'
+import { setupConfigPage } from './modules/config-page/config-page'
 import { setupActivityTypeControls } from './modules/config/activity'
 import { setupClientIdControls } from './modules/config/clientId-controls'
 import { setupToasts } from './modules/config/toasts'
@@ -159,7 +160,9 @@ document.addEventListener('DOMContentLoaded', () => {
 					})
 
 					toasts.showMessageToast({
-						message: 'Could not open this config for import.',
+						message: i18n.t('ui.couldNotOpenConfigImport', {
+							defaultValue: 'Could not open this config for import.',
+						}),
 					})
 				}
 			})()
@@ -189,7 +192,9 @@ document.addEventListener('DOMContentLoaded', () => {
 					})
 
 					toasts.showMessageToast({
-						message: 'Could not open this status for import.',
+						message: i18n.t('ui.couldNotOpenStatusImport', {
+							defaultValue: 'Could not open this status for import.',
+						}),
 					})
 				}
 			})()
@@ -204,7 +209,9 @@ document.addEventListener('DOMContentLoaded', () => {
 				message:
 					typeof message === 'string' && message.trim()
 						? message.slice(0, 500)
-						: 'Could not process this link.',
+						: i18n.t('ui.couldNotProcessLink', {
+								defaultValue: 'Could not process this link.',
+							}),
 			})
 		})
 	}
@@ -256,7 +263,9 @@ document.addEventListener('DOMContentLoaded', () => {
 				console.error('[account] Could not save profile')
 
 				toasts.showMessageToast({
-					message: 'Could not save the connected account.',
+					message: i18n.t('ui.couldNotSaveAccount', {
+						defaultValue: 'Could not save the connected account.',
+					}),
 				})
 			}
 		})

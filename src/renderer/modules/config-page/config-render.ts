@@ -77,8 +77,8 @@ function createConfigCard(
 	const state = cfg.state || {}
 	const cycles: CycleEntry[] = Array.isArray(state.cycles) ? state.cycles : []
 	const firstCycle: CycleEntry | undefined = cycles[0]
-	const details = firstCycle?.details || 'New cycle'
-	const activityState = firstCycle?.state || 'In the void'
+	const details = firstCycle?.details || t('configCard.newCycle')
+	const activityState = firstCycle?.state || t('configCard.inTheVoid')
 	const firstImage: ImageCycleEntry | null =
 		(Array.isArray(state.imageCycles) && state.imageCycles[0]) || null
 	const largeImage = firstImage && firstImage.largeImage ? firstImage.largeImage : 'about:blank'
@@ -105,7 +105,7 @@ function createConfigCard(
 
 	const title = document.createElement('div')
 	title.className = 'config-activity-title'
-	title.textContent = cfg.name || 'Unnamed profile'
+	title.textContent = cfg.name || t('configCard.unnamedProfile')
 
 	const line1 = document.createElement('div')
 	line1.className = 'config-activity-line'
@@ -147,8 +147,9 @@ function createConfigCard(
 	exportBtnCfg.textContent = t('export')
 
 	const delBtn = document.createElement('button')
-	delBtn.className = 'config-activity-btn danger'
-	delBtn.textContent = '✕'
+	delBtn.className = 'config-activity-btn danger icon'
+	delBtn.setAttribute('aria-label', t('delete'))
+	delBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>`
 
 	loadBtn.addEventListener('click', async e => {
 		e.preventDefault()
@@ -225,7 +226,7 @@ function createConfigCard(
 
 			try {
 				uploadCloudBtn.disabled = true
-				uploadCloudBtn.innerHTML = 'uploading...'
+				uploadCloudBtn.textContent = t('uploading')
 
 				const safeState = JSON.parse(
 					JSON.stringify(stateFromConfig, (key, value) => (key === 'clientId' ? undefined : value))
@@ -258,7 +259,7 @@ function createConfigCard(
 				})
 			} finally {
 				uploadCloudBtn.disabled = false
-				uploadCloudBtn.innerHTML = 'upload'
+				uploadCloudBtn.textContent = t('upload')
 			}
 		})
 	})

@@ -18,10 +18,10 @@ export function createButtonPairRow(
 	return createRow(index, {
 		className: 'pair-row',
 		inputs: [
-			{ placeholder: t('buttonName1'), value: pair.label1 || '' },
-			{ placeholder: t('url1'), value: pair.url1 || '' },
-			{ placeholder: t('buttonName2Optional'), value: pair.label2 || '' },
-			{ placeholder: t('url2Optional'), value: pair.url2 || '' },
+			{ placeholder: t('placeholders.buttonName1'), value: pair.label1 || '' },
+			{ placeholder: t('placeholders.url1'), value: pair.url1 || '' },
+			{ placeholder: t('placeholders.buttonName2Optional'), value: pair.label2 || '' },
+			{ placeholder: t('placeholders.url2Optional'), value: pair.url2 || '' },
 		],
 		onChange: (values: any) =>
 			onChange({
@@ -43,8 +43,8 @@ export function createCycleRow(
 	return createRow(index, {
 		className: 'cycle-row',
 		inputs: [
-			{ placeholder: t('detailsPlaceholder'), value: entry.details || '' },
-			{ placeholder: t('stateOptional'), value: entry.state || '' },
+			{ placeholder: t('placeholders.details'), value: entry.details || '' },
+			{ placeholder: t('placeholders.stateOptional'), value: entry.state || '' },
 		],
 		onChange: (values: any) =>
 			onChange({
@@ -64,9 +64,9 @@ export function createTimeRow(
 	return createRow(index, {
 		className: 'cycle-row',
 		inputs: [
-			{ placeholder: t('labelOptional'), value: entry.label || '' },
+			{ placeholder: t('placeholders.labelOptional'), value: entry.label || '' },
 			{
-				placeholder: t('durationSec'),
+				placeholder: t('placeholders.durationSec'),
 				value:
 					typeof entry.seconds === 'number'
 						? String(entry.seconds)
@@ -92,11 +92,11 @@ export function createPartyRow(
 		className: 'party-row',
 		inputs: [
 			{
-				placeholder: t('current_party_size_optional'),
+				placeholder: t('placeholders.currentPartySizeOptional'),
 				value: party.sizeCurrent?.toString() ?? '',
 			},
 			{
-				placeholder: t('max_party_size_optional'),
+				placeholder: t('placeholders.maxPartySizeOptional'),
 				value: party.sizeMax?.toString() ?? '',
 			},
 		],
@@ -119,19 +119,19 @@ export function createImageCycleRow(
 		className: 'image-row',
 		inputs: [
 			{
-				placeholder: t('large_image_url'),
+				placeholder: t('placeholders.largeImageUrl'),
 				value: entry.largeImage || '',
 			},
 			{
-				placeholder: t('large_hover_text_optional'),
+				placeholder: t('placeholders.largeHoverTextOptional'),
 				value: entry.largeText || '',
 			},
 			{
-				placeholder: t('small_image_url_optional'),
+				placeholder: t('placeholders.smallImageUrlOptional'),
 				value: entry.smallImage || '',
 			},
 			{
-				placeholder: t('small_hover_text_optional'),
+				placeholder: t('placeholders.smallHoverTextOptional'),
 				value: entry.smallText || '',
 			},
 		],
@@ -155,8 +155,8 @@ export function createStatusRow(
 	return createRow(index, {
 		className: 'cycle-row',
 		inputs: [
-			{ placeholder: t('text'), value: entry.text || '' },
-			{ placeholder: t('emoji_optional'), value: entry.emoji || '' },
+			{ placeholder: t('placeholders.text'), value: entry.text || '' },
+			{ placeholder: t('placeholders.emojiOptional'), value: entry.emoji || '' },
 		],
 		onChange: (values: any) =>
 			onChange({

@@ -1,4 +1,5 @@
 import { StoredStatusProfile } from '../../../types/types'
+import { t } from 'i18next'
 import { closeOverlay, openOverlay } from '../shell/overlay-utils'
 
 export function openStatusDetails(profile: StoredStatusProfile): void {
@@ -10,13 +11,13 @@ export function openStatusDetails(profile: StoredStatusProfile): void {
 
 	const items = Array.isArray(profile.items) ? profile.items : []
 
-	nameEl.textContent = profile.name || 'Unnamed status profile'
+	nameEl.textContent = profile.name || t('configCard.unnamedStatusProfile')
 	listEl.innerHTML = ''
 
 	if (!items.length) {
 		const empty = document.createElement('div')
 		empty.className = 'detail-overlay-empty'
-		empty.textContent = 'No statuses saved'
+		empty.textContent = t('configCard.noStatusesSaved')
 		listEl.appendChild(empty)
 	} else {
 		items.forEach(it => {
@@ -28,11 +29,11 @@ export function openStatusDetails(profile: StoredStatusProfile): void {
 
 			const label = document.createElement('div')
 			label.className = 'config-details-item-label'
-			label.textContent = it.text || 'No text'
+			label.textContent = it.text || t('configCard.noText')
 
 			const sub = document.createElement('div')
 			sub.className = 'config-details-item-sub'
-			sub.textContent = typeof it.emoji === 'string' && it.emoji.trim() ? it.emoji : 'No emoji'
+			sub.textContent = typeof it.emoji === 'string' && it.emoji.trim() ? it.emoji : t('configCard.noEmoji')
 
 			main.appendChild(label)
 			main.appendChild(sub)
