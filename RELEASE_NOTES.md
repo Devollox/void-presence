@@ -31,6 +31,13 @@
 - **Reset Saved Tab State** — `desktop-tabs-v1` is updated to contain only Presence and Settings after the first-run reset.
 - **Config Migration** — added automatic migration that runs on startup, detects missing fields in existing config files in `userData`, and fills them with default values. Adding a new field to any config object in `config.ts` is enough — no manual migration steps required.
 - **URL Whitespace Stripping** — spaces are now automatically removed from button URLs and image URLs at input time and on save, preventing broken links caused by accidental whitespace.
+- **Russian Localization** — added full Russian translation across the entire interface: all tabs, sidebar items, tooltips, placeholders, aria-labels, dialogs, toasts, log messages, tray menu, onboarding, settings, plugins, and changelogs page.
+- **Tooltip & Aria-Label Translation** — `applyLanguage()` now updates `data-tooltip`, `aria-label`, and `placeholder` attributes from `data-i18n-tooltip`, `data-i18n-aria-label`, and `data-i18n-placeholder` on every language change. Previously only `textContent` was updated.
+- **Configs › Presence and Configs › Status Tabs** — added both sub-config pages as static tabs in the tab bar with proper icons, tooltips, and i18n support. Tabs are hidden by default and appear when opened from the sidebar.
+- **Tray Menu Localization** — tray context menu labels (`Show Window`, `Restart Presence`, `Stop Presence`, `Check Updates`, `Quit`) now use the current app language via `translations.ts`.
+- **Custom Status Start Log** — added an info log entry when the custom status worker starts, showing a masked token (`xxxx****xxxx`) for easier debugging — matching the existing RPC connection log.
+- **Activity Type & Timestamp Summary Translation** — the trigger buttons showing current activity type (`Playing`, `Watching`, etc.) and timestamp mode (`Now · Plain`, `Persist`, etc.) now display translated values instead of hardcoded English strings.
+- **Dialog Option Hints Translation** — all `.dialog-option-hint` descriptions in the Activity Type and Timestamp dialogs (`Shows "Playing" prefix in Discord`, `Timer starts when Discord connects`, etc.) now use `data-i18n` and are fully translated.
 
 ## Improved
 
@@ -47,6 +54,14 @@
 - **External Link Validation** — improved URL validation for external links opened from the main window.
 - **Account Localization** — expanded localization for account settings, error messages, and the account login flow.
 - **UI Cleanup** — removed the bottom border from the tab bar, removed the sidebar toggle animation and state persistence, and updated app content background styling.
+- **i18n Initialization Order** — `initLanguage()` now awaits i18next readiness before calling `applyLanguage()`, and the entire `DOMContentLoaded` handler awaits language initialization. This fixes translated text not appearing on first load for static DOM elements like tab titles.
+- **`{count}` Interpolation Fix** — fixed `{count} статусов` not interpolating — corrected to `{{count}}` (i18next double-brace format). Same fix applied to `updateOverlay.newVersionAvailable`.
+- **Placeholder Key Aliases** — added missing short-form aliases (`config.configNamePlaceholder`, `config.searchConfigsPlaceholder`, `config.statusProfileNamePlaceholder`, `config.searchStatusesPlaceholder`) matching the keys used in `placeholders.ts`.
+- **Tab Title Translation** — `Configs › Presence` and `Configs › Status` tab titles are now translated via `data-i18n-tab-title` attribute, resolved in `views-nav.ts` before inserting the title element.
+- **Hardcoded Strings Localized** — translated previously hardcoded English strings in: `details.ts` (No cycles saved, Party size, Current/Max), `changelogs-page.ts` (No releases found, Could not load releases, tag labels), `sidebar-account.ts` (Your account), `import.ts` (Imported profile/status), `toasts.ts` (Undo button label), `index.ts` (protocol error toasts).
+- **Plugin Remove Button** — replaced the `×` icon button with a trash icon using `config-activity-btn danger icon` styles from the configs page, matching the visual language of the rest of the app.
+- **`marked` Dependency Removed** — replaced the `marked` library in `update.ts` with the existing `parseMarkdown()` function from `changelogs-page.ts`. The function is now exported and shared. Removes ~50 kB from the renderer bundle.
+- **`readSettings()` Called Once** — `createMainWindow()` no longer calls `readSettings()` internally; settings are read once in `main.ts` and passed as a parameter, eliminating a redundant disk read on startup.
 
 ## Added
 
