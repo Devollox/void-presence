@@ -249,13 +249,13 @@ function renderPluginCard(plugin: PluginInfo): DocumentFragment {
 
 		const removeBtn = document.createElement('button')
 		removeBtn.type = 'button'
-		removeBtn.className = 'plugin-card-remove-btn'
+		removeBtn.className = 'config-activity-btn danger icon'
 		removeBtn.setAttribute(
 			'aria-label',
 			i18n.t('plugins.remove', { defaultValue: 'Remove plugin' })
 		)
 		removeBtn.title = i18n.t('plugins.remove', { defaultValue: 'Remove plugin' })
-		removeBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+		removeBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>`
 
 		removeBtn.addEventListener('click', () => {
 			const api = (window as ElectronAPIRef).electronAPI
