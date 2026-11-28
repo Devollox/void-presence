@@ -961,7 +961,9 @@
 															<circle cx="12" cy="11" r="4" />
 															<rect x="3" y="3" width="18" height="18" rx="2" /></svg
 													></span>
-													<span class="sidebar-item-label" data-i18n="sidebar.presenceConfigsLabel">Presence</span>
+													<span class="sidebar-item-label" data-i18n="sidebar.presenceConfigsLabel"
+														>Presence</span
+													>
 												</button>
 												<button
 													type="button"
@@ -992,7 +994,9 @@
 															/>
 															<path d="m15 5 4 4" /></svg
 													></span>
-													<span class="sidebar-item-label" data-i18n="sidebar.statusConfigsLabel">Status</span>
+													<span class="sidebar-item-label" data-i18n="sidebar.statusConfigsLabel"
+														>Status</span
+													>
 												</button>
 											</nav>
 										</div>
@@ -1628,7 +1632,9 @@
 													<span class="dialog-option-label" data-i18n="activity.playing"
 														>Playing</span
 													>
-													<span class="dialog-option-hint" data-i18n="activity.playingHint">Shows "Playing" prefix in Discord</span>
+													<span class="dialog-option-hint" data-i18n="activity.playingHint"
+														>Shows "Playing" prefix in Discord</span
+													>
 												</span>
 											</span>
 											<span class="dialog-option-check" aria-hidden="true">
@@ -1652,7 +1658,9 @@
 													<span class="dialog-option-label" data-i18n="activity.watching"
 														>Watching</span
 													>
-													<span class="dialog-option-hint" data-i18n="activity.watchingHint">Shows "Watching" prefix in Discord</span>
+													<span class="dialog-option-hint" data-i18n="activity.watchingHint"
+														>Shows "Watching" prefix in Discord</span
+													>
 												</span>
 											</span>
 											<span class="dialog-option-check" aria-hidden="true">
@@ -1830,7 +1838,9 @@
 														<span class="dialog-option-label" data-i18n="activity.persist"
 															>Persist</span
 														>
-														<span class="dialog-option-hint" data-i18n="activity.persistHint">Same start time across restarts</span>
+														<span class="dialog-option-hint" data-i18n="activity.persistHint"
+															>Same start time across restarts</span
+														>
 													</span>
 												</span>
 												<span class="dialog-option-check" aria-hidden="true">
@@ -1906,7 +1916,9 @@
 														<span class="dialog-option-label" data-i18n="activity.plain"
 															>Plain</span
 														>
-														<span class="dialog-option-hint" data-i18n="activity.plainHint">Static elapsed timer</span>
+														<span class="dialog-option-hint" data-i18n="activity.plainHint"
+															>Static elapsed timer</span
+														>
 													</span>
 												</span>
 												<span class="dialog-option-check" aria-hidden="true">
@@ -1930,7 +1942,9 @@
 														<span class="dialog-option-label" data-i18n="activity.progress"
 															>Progress</span
 														>
-														<span class="dialog-option-hint" data-i18n="activity.progressHint">Shows a progress bar in Discord</span>
+														<span class="dialog-option-hint" data-i18n="activity.progressHint"
+															>Shows a progress bar in Discord</span
+														>
 													</span>
 												</span>
 												<span class="dialog-option-check" aria-hidden="true">
@@ -1954,7 +1968,9 @@
 														<span class="dialog-option-label" data-i18n="activity.cycles"
 															>Cycles</span
 														>
-														<span class="dialog-option-hint" data-i18n="activity.cyclesHint">Loops through timed segments</span>
+														<span class="dialog-option-hint" data-i18n="activity.cyclesHint"
+															>Loops through timed segments</span
+														>
 													</span>
 												</span>
 												<span class="dialog-option-check" aria-hidden="true">
@@ -2513,7 +2529,9 @@
 								</div>
 							</div>
 							<header class="view-header">
-								<div class="view-header-title"><h2 data-i18n="config.presenceConfigsTitle">Presence configs</h2></div>
+								<div class="view-header-title">
+									<h2 data-i18n="config.presenceConfigsTitle">Presence configs</h2>
+								</div>
 							</header>
 							<div class="content-scroll">
 								<div class="configs-page">
@@ -2665,7 +2683,9 @@
 								</div>
 							</div>
 							<header class="view-header">
-								<div class="view-header-title"><h2 data-i18n="config.statusConfigsTitle">Status configs</h2></div>
+								<div class="view-header-title">
+									<h2 data-i18n="config.statusConfigsTitle">Status configs</h2>
+								</div>
 							</header>
 							<div class="content-scroll">
 								<div class="configs-page">
@@ -3179,7 +3199,13 @@
 					<div class="detail-overlay-section">
 						<p class="detail-overlay-section-title" data-i18n="modal.profile">Profile</p>
 						<div class="detail-overlay-card">
-							<div class="detail-overlay-list" id="upload-confirm-profile-info"></div>
+							<div class="detail-overlay-list">
+								<div class="config-details-item">
+									<div class="config-details-item-main">
+										<div class="config-details-item-label" id="upload-confirm-profile-info"></div>
+									</div>
+								</div>
+							</div>
 						</div>
 					</div>
 					<div class="detail-overlay-section">
@@ -3246,7 +3272,16 @@
 					<div class="detail-overlay-section">
 						<p class="detail-overlay-section-title" data-i18n="modal.profile">Profile</p>
 						<div class="detail-overlay-card">
-							<div class="detail-overlay-list" id="status-upload-confirm-profile-info"></div>
+							<div class="detail-overlay-list">
+								<div class="config-details-item">
+									<div class="config-details-item-main">
+										<div
+											class="config-details-item-label"
+											id="status-upload-confirm-profile-info"
+										></div>
+									</div>
+								</div>
+							</div>
 						</div>
 					</div>
 					<div class="detail-overlay-section">

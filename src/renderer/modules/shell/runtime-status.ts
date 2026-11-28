@@ -352,7 +352,7 @@ function initializeLogsBadges(): void {
 
 function updateLogsCounter(): void {
 	if (logsCounter && logsViewList) {
-		logsCounter.textContent = logsViewList.children.length + t('ui.entries')
+		logsCounter.textContent = `${logsViewList.children.length} ${t('ui.entries')}`
 	}
 }
 
@@ -603,7 +603,10 @@ function mapStatusToText(status: string): { chip: string; sub: string } {
 		case 'RPC_RESTARTING':
 			return { chip: t('presenceState.restarting'), sub: t('presenceState.customStatusRestarting') }
 		case 'RPC_DISCONNECTED':
-			return { chip: t('presenceState.disconnected'), sub: t('presenceState.lostConnectionToDiscord') }
+			return {
+				chip: t('presenceState.disconnected'),
+				sub: t('presenceState.lostConnectionToDiscord'),
+			}
 		case 'RPC_NO_CLIENT_ID':
 			return { chip: t('presenceState.noClient'), sub: t('presenceState.noClientId') }
 		default:

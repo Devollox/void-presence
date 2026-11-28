@@ -74,7 +74,7 @@ export async function checkForUpdates({ log }: { log: boolean }) {
 		const alreadyNotified = lastNotified === latestTag && lastNotifiedFor === current
 
 		if (log) {
-			sendLog(t('updateAvailable', { tag: latestTag, current }), 'warn')
+			sendLog(t('update.available', { tag: latestTag, current }), 'warn')
 		}
 
 		if (!alreadyNotified) {

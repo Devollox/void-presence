@@ -95,6 +95,12 @@ export async function initLanguage(): Promise<void> {
 
 	const initialLanguage = savedLanguage && isSupportedLanguage(savedLanguage) ? savedLanguage : 'en'
 
+	if (!i18n.isInitialized) {
+		await new Promise<void>(resolve => {
+			i18n.on('initialized', () => resolve())
+		})
+	}
+
 	applyLanguage(initialLanguage)
 
 	document.querySelectorAll<HTMLElement>('.timestamp-mode-btn[data-language]').forEach(btn => {

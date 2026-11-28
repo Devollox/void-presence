@@ -423,7 +423,7 @@
 		"applyErrorLog": "Ошибка применения статуса"
 	},
 	"updateOverlay": {
-		"newVersionAvailable": "Доступна новая версия {{tag}}",
+		"newVersionAvailable": "Доступна новая версия {tag}",
 		"newVersionAvailableAlt": "Доступно обновление",
 		"currentVersion": "Текущая версия",
 		"latestVersion": "Последняя версия",
@@ -695,8 +695,8 @@
 	"load": "Загрузить",
 	"details": "Детали",
 	"export": "Экспорт",
-	"upload": "Загрузить",
-	"uploading": "Загрузка...",
+	"upload": "Выгрузить",
+	"uploading": "Выгрузика...",
 	"save": "Сохранить",
 	"deleteBtn": "✕",
 	"close": "Закрыть",

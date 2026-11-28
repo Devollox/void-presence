@@ -57,11 +57,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-	initTheme()
-	setupOverflowMasks()
-	window.electronAPI?.rendererReady?.()
-	initLanguage()
-	updatePlaceholders()
+	void (async () => {
+		initTheme()
+		setupOverflowMasks()
+		window.electronAPI?.rendererReady?.()
+		await initLanguage()
+		updatePlaceholders()
 	setupWelcomeScreen()
 	setupSettingsTheme()
 	setupSettingsLanguage()
@@ -326,4 +327,5 @@ document.addEventListener('DOMContentLoaded', () => {
 			)
 		})
 	}
+	})()
 })
