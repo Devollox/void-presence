@@ -1,16 +1,9 @@
-import { marked } from 'marked'
 import type { UpdateInfo } from 'src/types/types'
+import { parseMarkdown } from '../shell/changelogs-page'
 import { tNative as t } from '../shell/language'
 import { setActiveView } from '../shell/views-nav'
 
 let pendingUpdate: UpdateInfo | null = null
-
-async function renderMarkdown(md: string): Promise<string> {
-	marked.setOptions({ breaks: true })
-	const result = marked.parse(md)
-	if (typeof result === 'string') return result
-	return await result
-}
 
 function setText(id: string, value: string) {
 	const el = document.getElementById(id)
@@ -30,7 +23,7 @@ function setDataAttr(id: string, attr: string, value: string) {
 	el.dataset[attr] = value
 }
 
-async function openUpdateOverlay(info: UpdateInfo) {
+function openUpdateOverlay(info: UpdateInfo) {
 	const overlay = document.getElementById('update-overlay') as HTMLElement | null
 	if (!overlay) return
 
@@ -52,8 +45,7 @@ async function openUpdateOverlay(info: UpdateInfo) {
 
 	if (hasChangelog) {
 		setDataAttr('update-changelog-block', 'visible', 'true')
-		const html = await renderMarkdown(info.changelogMd.trim())
-		setHtml('update-changelog', html)
+		setHtml('update-changelog', parseMarkdown(info.changelogMd.trim()))
 	} else {
 		setDataAttr('update-changelog-block', 'visible', 'false')
 		setText('update-changelog', t('updateOverlay.noChangelog'))
@@ -113,7 +105,7 @@ export function initUpdateOverlay() {
 
 	if (window.electronAPI && typeof window.electronAPI.onUpdateAvailable === 'function') {
 		window.electronAPI.onUpdateAvailable((info: UpdateInfo) => {
-			void openUpdateOverlay(info)
+			openUpdateOverlay(info)
 		})
 	}
 }

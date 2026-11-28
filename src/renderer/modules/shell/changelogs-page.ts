@@ -54,7 +54,7 @@ function markRead(releases: Release[]): void {
 	syncChangelogUnreadDot(releases)
 }
 
-function parseMarkdown(md: string): string {
+export function parseMarkdown(md: string): string {
 	const src = md.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
 
 	const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')

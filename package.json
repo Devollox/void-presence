@@ -37,7 +37,6 @@
 		"@coooookies/windows-smtc-monitor": "^1.0.12",
 		"discord-rpc": "^4.0.1",
 		"i18next": "^26.3.1",
-		"marked": "^18.0.2",
 		"sharp": "^0.35.3"
 	}
 }
