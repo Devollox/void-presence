@@ -392,6 +392,13 @@ export default function setupViewsNavigation(): void {
 					sidebarButton.querySelector('.sidebar-item-label')?.textContent?.trim() ||
 					page
 
+				const tooltipKey = sidebarButton.dataset.i18nTooltip
+				const tooltipText = tooltipKey
+					? t(tooltipKey)
+					: sidebarButton.dataset.tooltip || title.textContent
+				button.setAttribute('data-tooltip', tooltipText)
+				if (tooltipKey) button.dataset.i18nTooltip = tooltipKey
+
 				content.append(title)
 				button.append(content)
 				container.append(button)
