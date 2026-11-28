@@ -390,7 +390,8 @@
 		"readError": "Custom status read error: {error}",
 		"rateLimitLog": "Custom status rate limit",
 		"apiErrorLog": "Custom status API error",
-		"applyErrorLog": "Custom status apply error"
+		"applyErrorLog": "Custom status apply error",
+		"starting": "Starting custom status, token: {token}"
 	},
 	"updateOverlay": {
 		"newVersionAvailable": "New version {{tag}} available",
@@ -421,6 +422,7 @@
 	},
 	"update": {
 		"checkFailed": "Update check failed: {error}",
+		"available": "New version {tag} available! (current: v{current}). Click the tray icon to install the update.",
 		"available": "New version {tag} available! (current: v{current}). Click the tray icon to install the update.",
 		"downloadStarted": "Downloading updater: {fileName}...",
 		"downloading": "Downloading update… {mb}MB ({percent}%)",

@@ -420,7 +420,8 @@
 		"readError": "Ошибка чтения статуса: {error}",
 		"rateLimitLog": "Ограничение частоты статуса",
 		"apiErrorLog": "Ошибка API статуса",
-		"applyErrorLog": "Ошибка применения статуса"
+		"applyErrorLog": "Ошибка применения статуса",
+		"starting": "Запуск пользовательского статуса, token: {token}"
 	},
 	"updateOverlay": {
 		"newVersionAvailable": "Доступна новая версия {tag}",

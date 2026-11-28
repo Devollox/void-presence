@@ -254,6 +254,20 @@ export default function startCustomStatusWorker(): void {
 	isSearchingDiscord = false
 	enabledBrowser = false
 
+	void (async () => {
+		try {
+			const tokenCfg = await readDiscordTokenConfig()
+			const token: string | null = tokenCfg?.discordToken || null
+			if (token && sendLog) {
+				const masked =
+					token.length > 8
+						? `${token.slice(0, 4)}${'*'.repeat(token.length - 8)}${token.slice(-4)}`
+						: '****'
+				sendLog(t('customStatus.starting', { token: masked }), 'info')
+			}
+		} catch {}
+	})()
+
 	function scheduleNext(ms: number) {
 		if (isStopped || sessionId !== currentSessionId) return
 		loopTimer = setTimeout(() => {
