@@ -410,6 +410,15 @@ export function setupPluginsPage(): void {
 		})
 	}
 
+	document.addEventListener('language-changed', () => {
+		void initialRender()
+	})
+
+	document.addEventListener('plugins-reload', (e: Event) => {
+		const detail = (e as CustomEvent<PluginInfo[]>).detail
+		if (Array.isArray(detail)) renderPlugins(detail)
+	})
+
 	if (api?.onInstallPluginFromUrl) {
 		api.onInstallPluginFromUrl(payload => {
 			showInstallConfirm(payload, api)

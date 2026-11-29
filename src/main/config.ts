@@ -633,7 +633,8 @@ const validateSettings: Validator<Settings> = (input): Settings => {
 			obj.lastUpdateNotifiedVersion.trim().length > 0
 				? obj.lastUpdateNotifiedVersion.trim()
 				: null,
-		theme: (obj as any).theme === 'light' || (obj as any).theme === 'dark' ? (obj as any).theme : null,
+		theme:
+			(obj as any).theme === 'light' || (obj as any).theme === 'dark' ? (obj as any).theme : null,
 	}
 }
 
@@ -746,8 +747,9 @@ const defaultLanguageConfig: LanguageConfig = {
 const validateLanguageConfig: Validator<LanguageConfig> = (input): LanguageConfig => {
 	const obj = (input ?? {}) as Partial<LanguageConfig>
 	const lang = obj.language
-	if (lang === 'ru' || lang === 'en' || lang === 'tr') {
-		return { language: lang }
+	const supported: Language[] = ['en', 'ru', 'tr', 'zh', 'ja', 'de', 'fr', 'ko', 'pt', 'es']
+	if (lang && supported.includes(lang as Language)) {
+		return { language: lang as Language }
 	}
 	return defaultLanguageConfig
 }

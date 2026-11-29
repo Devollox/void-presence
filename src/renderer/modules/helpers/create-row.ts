@@ -1,6 +1,7 @@
 type RowInput = {
 	placeholder: string
 	value: string
+	i18nKey?: string
 }
 
 type RowConfig<T> = {
@@ -34,6 +35,7 @@ function createRow<T extends Record<string, string>>(
 		const key = `input${idx + 1}`
 		el.className = 'presence-list-input'
 		el.placeholder = input.placeholder
+		if (input.i18nKey) el.dataset.i18nPlaceholder = input.i18nKey
 		el.value = input.value ?? ''
 		values[key] = el.value
 

@@ -51,4 +51,8 @@ export function setupStatusPage(): void {
 	})
 
 	renderStatusProfiles()
+
+	document.addEventListener('language-changed', () => {
+		renderStatusProfiles()
+	})
 }

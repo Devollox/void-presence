@@ -204,6 +204,31 @@ export function setupStatusDotTooltip(): void {
 
 	document.addEventListener('language-changed', () => {
 		updateStatusDotTooltipRows()
+		updateLogsCounter()
+
+		if (logsViewList) {
+			logsViewList.querySelectorAll<HTMLElement>('.log-item').forEach(item => {
+				const rawType = item.dataset.logType
+				const time = item.dataset.logTime
+				const i18nKey = item.dataset.logI18nKey
+				const i18nArgsRaw = item.dataset.logI18nArgs
+				const rawText = item.dataset.logRawText
+
+				const meta = item.querySelector<HTMLElement>('.log-item-meta')
+				const msg = item.querySelector<HTMLElement>('.log-item-message')
+				if (!meta || !time) return
+
+				const type = rawType === 'null' ? null : (rawType as LogBadgeType)
+				meta.textContent = `${getLogLevelText(type)} · ${time}`
+
+				if (msg && i18nKey) {
+					const args = i18nArgsRaw ? (JSON.parse(i18nArgsRaw) as Record<string, string>) : {}
+					renderLogMessage(msg, t(i18nKey, args))
+				} else if (msg && rawText) {
+					renderLogMessage(msg, rawText)
+				}
+			})
+		}
 	})
 }
 
@@ -484,11 +509,15 @@ export function appendLog(entry: LogEntry | string): void {
 
 	const obj = typeof entry === 'string' ? ({} as LogEntry) : entry
 	const level = (obj.level || obj.type || 'info').toLowerCase()
-	const rawText =
-		obj.message ||
-		obj.text ||
-		obj.error ||
-		(typeof entry === 'string' ? entry : JSON.stringify(entry))
+	const i18nKey = obj.i18nKey
+	const i18nArgs = obj.i18nArgs
+
+	const rawText = i18nKey
+		? t(i18nKey, i18nArgs ?? {})
+		: obj.message ||
+			obj.text ||
+			obj.error ||
+			(typeof entry === 'string' ? entry : JSON.stringify(entry))
 
 	const downloadText = t('update.downloadingLog')
 	const isDownloadProgress =
@@ -527,6 +556,15 @@ export function appendLog(entry: LogEntry | string): void {
 	dot.className = 'log-level-dot'
 	msg.className = 'log-item-message'
 	meta.className = 'log-item-meta'
+
+	item.dataset.logType = type ?? 'null'
+	item.dataset.logTime = time
+	if (i18nKey) {
+		item.dataset.logI18nKey = i18nKey
+		if (i18nArgs) item.dataset.logI18nArgs = JSON.stringify(i18nArgs)
+	} else {
+		item.dataset.logRawText = rawText
+	}
 
 	renderLogMessage(msg, rawText)
 

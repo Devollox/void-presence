@@ -53,4 +53,8 @@ export function setupConfigPage(): void {
 			btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true')
 		})
 	})
+
+	document.addEventListener('language-changed', () => {
+		renderConfigs()
+	})
 }

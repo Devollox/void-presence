@@ -205,6 +205,8 @@ export interface LogEntry {
 	message?: string
 	text?: string
 	error?: string
+	i18nKey?: string
+	i18nArgs?: Record<string, string>
 }
 
 export interface VoidPresenceCtx {

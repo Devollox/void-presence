@@ -69,6 +69,7 @@ export function t(key: string, replacements: Record<string, string> = {}): strin
 	let result = value
 
 	for (const [replKey, replacement] of Object.entries(replacements)) {
+		result = result.replace(new RegExp(`\\{\\{${replKey}\\}\\}`, 'g'), replacement)
 		result = result.replace(new RegExp(`\\{${replKey}\\}`, 'g'), replacement)
 	}
 

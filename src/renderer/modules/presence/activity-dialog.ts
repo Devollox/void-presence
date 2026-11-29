@@ -52,7 +52,7 @@ export function closeActivityDialog(): void {
 				finish()
 			}
 		},
-		{ once: true },
+		{ once: true }
 	)
 }
 
@@ -96,4 +96,8 @@ export function setupActivityDialog(): void {
 	})
 
 	updateActivityTypeSummary()
+
+	document.addEventListener('language-changed', () => {
+		updateActivityTypeSummary()
+	})
 }

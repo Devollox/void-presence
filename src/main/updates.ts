@@ -53,7 +53,9 @@ export async function checkForUpdates({ log }: { log: boolean }) {
 		const changelogMd: string = (data.body || '').trim()
 
 		if (latest === current) {
-			sendLog(t('app.version', { version: current }))
+			sendLog(t('app.version', { version: current }), undefined, 'app.version', {
+				version: current,
+			})
 			return null
 		}
 
@@ -74,7 +76,10 @@ export async function checkForUpdates({ log }: { log: boolean }) {
 		const alreadyNotified = lastNotified === latestTag && lastNotifiedFor === current
 
 		if (log) {
-			sendLog(t('update.available', { tag: latestTag, current }), 'warn')
+			sendLog(t('update.available', { tag: latestTag, current }), 'warn', 'update.available', {
+				tag: latestTag,
+				current,
+			})
 		}
 
 		if (!alreadyNotified) {
@@ -92,7 +97,12 @@ export async function checkForUpdates({ log }: { log: boolean }) {
 
 		return info
 	} catch (e: any) {
-		sendLog(t('update.checkFailed', { error: e?.message || String(e) }))
+		sendLog(
+			t('update.checkFailed', { error: e?.message || String(e) }),
+			undefined,
+			'update.checkFailed',
+			{ error: e?.message || String(e) }
+		)
 		return null
 	}
 }
@@ -120,7 +130,9 @@ export async function downloadFile(url: string, version: string): Promise<{ file
 	const installDir = getInstallDir()
 	const filePath = path.join(installDir, fileName)
 
-	sendLog(t('update.downloadStarted', { fileName }))
+	sendLog(t('update.downloadStarted', { fileName }), undefined, 'update.downloadStarted', {
+		fileName,
+	})
 
 	const response = await fetch(url)
 	if (!response.ok) {
@@ -146,7 +158,12 @@ export async function downloadFile(url: string, version: string): Promise<{ file
 		if (total) {
 			const mb = Math.round(downloaded / 1024 / 1024)
 			const percent = Math.round((downloaded / total) * 100)
-			sendLog(t('update.downloading', { mb: String(mb), percent: String(percent) }))
+			sendLog(
+				t('update.downloading', { mb: String(mb), percent: String(percent) }),
+				undefined,
+				'update.downloading',
+				{ mb: String(mb), percent: String(percent) }
+			)
 		}
 	}
 
@@ -160,7 +177,9 @@ export async function downloadFile(url: string, version: string): Promise<{ file
 					reject(new Error(t('update.invalidExe', { size: String(stats?.size || 0) })))
 				} else {
 					const mb = Math.round(stats.size / 1024 / 1024)
-					sendLog(t('update.downloaded', { mb: String(mb) }))
+					sendLog(t('update.downloaded', { mb: String(mb) }), undefined, 'update.downloaded', {
+						mb: String(mb),
+					})
 					resolve({ filePath })
 				}
 			})

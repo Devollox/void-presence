@@ -18,10 +18,22 @@ export function createButtonPairRow(
 	return createRow(index, {
 		className: 'pair-row',
 		inputs: [
-			{ placeholder: t('placeholders.buttonName1'), value: pair.label1 || '' },
-			{ placeholder: t('placeholders.url1'), value: pair.url1 || '' },
-			{ placeholder: t('placeholders.buttonName2Optional'), value: pair.label2 || '' },
-			{ placeholder: t('placeholders.url2Optional'), value: pair.url2 || '' },
+			{
+				placeholder: t('placeholders.buttonName1'),
+				value: pair.label1 || '',
+				i18nKey: 'placeholders.buttonName1',
+			},
+			{ placeholder: t('placeholders.url1'), value: pair.url1 || '', i18nKey: 'placeholders.url1' },
+			{
+				placeholder: t('placeholders.buttonName2Optional'),
+				value: pair.label2 || '',
+				i18nKey: 'placeholders.buttonName2Optional',
+			},
+			{
+				placeholder: t('placeholders.url2Optional'),
+				value: pair.url2 || '',
+				i18nKey: 'placeholders.url2Optional',
+			},
 		],
 		onChange: (values: any) =>
 			onChange({
@@ -43,8 +55,16 @@ export function createCycleRow(
 	return createRow(index, {
 		className: 'cycle-row',
 		inputs: [
-			{ placeholder: t('placeholders.details'), value: entry.details || '' },
-			{ placeholder: t('placeholders.stateOptional'), value: entry.state || '' },
+			{
+				placeholder: t('placeholders.details'),
+				value: entry.details || '',
+				i18nKey: 'placeholders.details',
+			},
+			{
+				placeholder: t('placeholders.stateOptional'),
+				value: entry.state || '',
+				i18nKey: 'placeholders.stateOptional',
+			},
 		],
 		onChange: (values: any) =>
 			onChange({
@@ -64,13 +84,18 @@ export function createTimeRow(
 	return createRow(index, {
 		className: 'cycle-row',
 		inputs: [
-			{ placeholder: t('placeholders.labelOptional'), value: entry.label || '' },
+			{
+				placeholder: t('placeholders.labelOptional'),
+				value: entry.label || '',
+				i18nKey: 'placeholders.labelOptional',
+			},
 			{
 				placeholder: t('placeholders.durationSec'),
 				value:
 					typeof entry.seconds === 'number'
 						? String(entry.seconds)
 						: (entry.seconds as string) || '',
+				i18nKey: 'placeholders.durationSec',
 			},
 		],
 		onChange: (values: any) =>
@@ -94,10 +119,12 @@ export function createPartyRow(
 			{
 				placeholder: t('placeholders.currentPartySizeOptional'),
 				value: party.sizeCurrent?.toString() ?? '',
+				i18nKey: 'placeholders.currentPartySizeOptional',
 			},
 			{
 				placeholder: t('placeholders.maxPartySizeOptional'),
 				value: party.sizeMax?.toString() ?? '',
+				i18nKey: 'placeholders.maxPartySizeOptional',
 			},
 		],
 		onChange: (values: any) =>
@@ -121,18 +148,22 @@ export function createImageCycleRow(
 			{
 				placeholder: t('placeholders.largeImageUrl'),
 				value: entry.largeImage || '',
+				i18nKey: 'placeholders.largeImageUrl',
 			},
 			{
 				placeholder: t('placeholders.largeHoverTextOptional'),
 				value: entry.largeText || '',
+				i18nKey: 'placeholders.largeHoverTextOptional',
 			},
 			{
 				placeholder: t('placeholders.smallImageUrlOptional'),
 				value: entry.smallImage || '',
+				i18nKey: 'placeholders.smallImageUrlOptional',
 			},
 			{
 				placeholder: t('placeholders.smallHoverTextOptional'),
 				value: entry.smallText || '',
+				i18nKey: 'placeholders.smallHoverTextOptional',
 			},
 		],
 		onChange: (values: any) =>
@@ -155,8 +186,16 @@ export function createStatusRow(
 	return createRow(index, {
 		className: 'cycle-row',
 		inputs: [
-			{ placeholder: t('placeholders.text'), value: entry.text || '' },
-			{ placeholder: t('placeholders.emojiOptional'), value: entry.emoji || '' },
+			{
+				placeholder: t('placeholders.text'),
+				value: entry.text || '',
+				i18nKey: 'placeholders.text',
+			},
+			{
+				placeholder: t('placeholders.emojiOptional'),
+				value: entry.emoji || '',
+				i18nKey: 'placeholders.emojiOptional',
+			},
 		],
 		onChange: (values: any) =>
 			onChange({

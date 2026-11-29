@@ -52,7 +52,7 @@ export function closeTimestampModal(): void {
 				finish()
 			}
 		},
-		{ once: true },
+		{ once: true }
 	)
 }
 
@@ -76,8 +76,7 @@ export function updateTimestampSummary(): void {
 	const modeLabel = modeLabels[mode] ?? mode
 	const nowModeLabel = nowModeLabels[nowMode] ?? nowMode
 
-	summary.textContent =
-		mode === 'now' ? `${modeLabel} · ${nowModeLabel}` : modeLabel
+	summary.textContent = mode === 'now' ? `${modeLabel} · ${nowModeLabel}` : modeLabel
 }
 
 export function setupTimestampModal(): void {
@@ -105,4 +104,8 @@ export function setupTimestampModal(): void {
 	})
 
 	updateTimestampSummary()
+
+	document.addEventListener('language-changed', () => {
+		updateTimestampSummary()
+	})
 }
