@@ -2,7 +2,7 @@
 	"name": "voidpresence",
 	"productName": "Void Presence",
 	"version": "4.5.0",
-	"description": "My Void Presence",
+	"description": "Void Presence Client",
 	"main": ".vite/build/main.js",
 	"scripts": {
 		"build:renderer": "vite build --config vite.renderer.config.ts",
