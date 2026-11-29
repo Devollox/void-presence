@@ -219,20 +219,10 @@
 	align-items: start;
 	padding: 28px 0;
 	border-bottom: var(--editor-hairline) solid var(--border-secondary);
-	opacity: 0;
-	transform: translateY(6px);
-	animation: changelog-entry-in 0.3s var(--ease-out-cubic) forwards;
 }
 
 .changelog-entry:last-child {
 	border-bottom: none;
-}
-
-@keyframes changelog-entry-in {
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
 }
 
 .changelog-entry-meta {
