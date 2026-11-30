@@ -27,8 +27,7 @@ export function attachDnD<T>(container: HTMLElement, items: T[], renderFn: () =>
 		Array.from(container.children).filter(
 			(child): child is HTMLElement =>
 				child instanceof HTMLElement &&
-				(child.classList.contains('presence-list-item') ||
-					child.classList.contains('cycle-row')) &&
+				(child.classList.contains('presence-list-item') || child.classList.contains('cycle-row')) &&
 				child.getClientRects().length > 0
 		)
 
@@ -224,18 +223,16 @@ export function attachDnD<T>(container: HTMLElement, items: T[], renderFn: () =>
 	)
 
 	container.addEventListener('dragstart', event => {
-		if (event.target instanceof Element && event.target.closest('.presence-drag-handle, .drag-handle')) {
+		if (
+			event.target instanceof Element &&
+			event.target.closest('.presence-drag-handle, .drag-handle')
+		) {
 			event.preventDefault()
 		}
 	})
 
 	container.addEventListener('pointerdown', event => {
-		if (
-			state ||
-			event.button !== 0 ||
-			!event.isPrimary ||
-			!(event.target instanceof Element)
-		) {
+		if (state || event.button !== 0 || !event.isPrimary || !(event.target instanceof Element)) {
 			return
 		}
 

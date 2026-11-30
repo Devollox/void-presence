@@ -24,6 +24,7 @@ export function renderRecentApps(recentList: HTMLElement, items: RecentApp[]): v
 		handle.className = 'drag-handle'
 		handle.setAttribute('aria-hidden', 'true')
 		handle.draggable = false
+		handle.innerHTML = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="4" cy="3" r="1" fill="currentColor"></circle><circle cx="8" cy="3" r="1" fill="currentColor"></circle><circle cx="4" cy="6" r="1" fill="currentColor"></circle><circle cx="8" cy="6" r="1" fill="currentColor"></circle><circle cx="4" cy="9" r="1" fill="currentColor"></circle><circle cx="8" cy="9" r="1" fill="currentColor"></circle></svg>`
 
 		const inputsWrap = document.createElement('div')
 		inputsWrap.className = 'cycle-inputs'
@@ -40,12 +41,14 @@ export function renderRecentApps(recentList: HTMLElement, items: RecentApp[]): v
 		const remove = document.createElement('button')
 		remove.className = 'remove-btn'
 		remove.type = 'button'
-		remove.textContent = '×'
+		remove.setAttribute('aria-label', 'Remove')
+		remove.innerHTML = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 2l8 8M10 2L2 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>`
 
 		const useBtn = document.createElement('button')
 		useBtn.className = 'btn'
 		useBtn.type = 'button'
-		useBtn.textContent = '↻'
+		useBtn.setAttribute('aria-label', 'Use this app')
+		useBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`
 
 		const appNotFoundText = t('recent.appNotFound')
 		const fetchFailedText = t('recent.fetchFailed')
@@ -172,10 +175,10 @@ export function renderRecentApps(recentList: HTMLElement, items: RecentApp[]): v
 		})
 
 		row.appendChild(handle)
-		row.appendChild(useBtn)
 		inputsWrap.appendChild(nameInput)
 		inputsWrap.appendChild(idText)
 		row.appendChild(inputsWrap)
+		row.appendChild(useBtn)
 		row.appendChild(remove)
 		recentList.appendChild(row)
 	})

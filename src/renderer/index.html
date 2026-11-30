@@ -32,6 +32,7 @@
 		<link rel="stylesheet" href="./styles/status-dot-tooltip.css" />
 		<link rel="stylesheet" href="./styles/logs.css" />
 		<link rel="stylesheet" href="./styles/toasts.css" />
+		<link rel="stylesheet" href="./styles/recent-apps-modal.css" />
 		<script>
 			try {
 				if (localStorage.getItem('vp_hide_tutorial') === '1') {
@@ -673,7 +674,9 @@
 										<circle cx="12" cy="11" r="4" />
 										<rect x="3" y="3" width="18" height="18" rx="2" /></svg
 								></span>
-								<span class="desktop-tab-title" data-i18n="sidebar.configsPresenceTabTitle">Конфиги › Активности</span>
+								<span class="desktop-tab-title" data-i18n="sidebar.configsPresenceTabTitle"
+									>Конфиги › Активности</span
+								>
 							</span>
 						</button>
 
@@ -706,7 +709,9 @@
 										<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
 										<circle cx="12" cy="7" r="4" /></svg
 								></span>
-								<span class="desktop-tab-title" data-i18n="sidebar.configsStatusTabTitle">Конфиги › Статус</span>
+								<span class="desktop-tab-title" data-i18n="sidebar.configsStatusTabTitle"
+									>Конфиги › Статус</span
+								>
 							</span>
 						</button>
 
@@ -1433,6 +1438,27 @@
 											<rect width="18" height="18" x="3" y="3" rx="2" />
 										</svg>
 										<span data-i18n="activity.stopPresence">Stop</span>
+									</button>
+									<button id="recent-app-button" class="page-toolbar-btn" type="button">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width="14"
+											height="14"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="2"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											class="lucide lucide-list-clock preview-icon"
+										>
+											<path d="M17 13.5v1.7l1 .625" />
+											<path d="M3 12h5.341" />
+											<path d="M3 19h5.462" />
+											<path d="M3 5h18" />
+											<circle cx="17" cy="15" r="5" />
+										</svg>
+										<span data-i18n="config.recentApps">Recent</span>
 									</button>
 								</div>
 								<div class="settings-group">
@@ -3878,6 +3904,54 @@
 				aria-live="polite"
 				hidden
 			></p>
+		</div>
+
+		<div
+			id="recent-apps-modal"
+			class="shortcuts-modal"
+			hidden
+			role="dialog"
+			aria-modal="true"
+			aria-labelledby="recent-apps-modal-title"
+		>
+			<div class="shortcuts-modal-backdrop" id="recent-apps-modal-backdrop"></div>
+
+			<div class="shortcuts-modal-panel">
+				<header class="shortcuts-modal-header">
+					<h2
+						id="recent-apps-modal-title"
+						class="shortcuts-modal-title"
+						data-i18n="config.recentApps"
+					>
+						Recent Apps
+					</h2>
+
+					<button
+						type="button"
+						id="recent-apps-modal-close"
+						class="shortcuts-modal-close"
+						aria-label="Close"
+					>
+						<svg
+							width="14"
+							height="14"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<path d="m18 6-12 12M6 6l12 12" />
+						</svg>
+					</button>
+				</header>
+
+				<div class="shortcuts-modal-body">
+					<div id="recent-list"></div>
+				</div>
+			</div>
 		</div>
 
 		<div

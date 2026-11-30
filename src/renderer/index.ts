@@ -47,6 +47,7 @@ import { setupWelcomeScreen } from './modules/shell/welcome'
 import { initTheme } from './modules/shell/theme'
 import setupHelpMenu from './modules/shell/help-menu'
 import setupShortcutsModal, { openShortcutsModal } from './modules/shell/shortcuts-modal'
+import setupRecentAppsModal from './modules/shell/recent-apps-modal'
 import { setupSettingsTheme, setupSettingsLanguage } from './modules/shell/settings-controls'
 import { setupTimestampModal } from './modules/presence/timestamp-modal'
 import { setupActivityDialog } from './modules/presence/activity-dialog'
@@ -89,6 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	void setupTabsDnd()
 	void setupHelpMenu()
 	void setupShortcutsModal()
+	void setupRecentAppsModal()
 	void setupViewsNavigation()
 	void setupSidebarToggle()
 	void setupAccountModal()

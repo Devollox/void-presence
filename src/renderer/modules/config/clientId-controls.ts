@@ -179,10 +179,6 @@ export function setupClientIdControls(): void {
 	if (recentList) {
 		attachDnD<StoredRecentApp>(recentList as HTMLElement, storedRecent, () => {
 			setRecentApps(storedRecent)
-			renderRecentApps(
-				recentList as HTMLElement,
-				storedRecent.map<RecentApp>(x => ({ id: x.id, name: x.name }))
-			)
 		})
 		;(recentList as HTMLElement).addEventListener('recent:remove', e => {
 			const id = (e as CustomEvent<{ id: string }>).detail.id
