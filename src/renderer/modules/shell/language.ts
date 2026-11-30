@@ -79,15 +79,8 @@ export async function setLanguage(lang: string): Promise<void> {
 }
 
 export function tNative(key: string, replacements: Record<string, string> = {}): string {
-	const msg = i18next.t(key) as string
-
-	let result = msg
-
-	for (const [key, value] of Object.entries(replacements)) {
-		result = result.replace(`{${key}}`, value)
-	}
-
-	return result
+	const msg = i18next.t(key, replacements) as string
+	return msg
 }
 
 export async function initLanguage(): Promise<void> {
