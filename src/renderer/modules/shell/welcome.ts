@@ -216,15 +216,9 @@ export function setupWelcomeScreen(): void {
 
 	languageItems.forEach((item, index) => {
 		item.addEventListener('click', () => {
-			const language = item.dataset.lang
+			const language = item.dataset.lang as Language | undefined
 
-			if (
-				language === 'en' ||
-				language === 'ru' ||
-				language === 'tr' ||
-				language === 'zh' ||
-				language === 'ja'
-			) {
+			if (language && SUPPORTED_LANGUAGES.some(option => option.code === language)) {
 				chooseLanguage(language)
 			}
 

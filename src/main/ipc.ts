@@ -59,9 +59,10 @@ import {
 	writeStatusCyclesConfig,
 } from './config'
 import { sendLog, sendStatus, sendStatusCustom, sendStatusCustomPayload } from './logging'
-import { t } from './translations'
+import { t, setMainLanguage } from './translations'
 import { downloadFile, getInstallDir, isPortable } from './updates'
 import { openDesktopLogin } from './desktop-auth'
+import { updateTrayMenu } from './tray'
 
 let autoHideOnStart = false
 let stopCurrentRpc: (() => void) | null = null
@@ -862,6 +863,8 @@ export async function initIpc() {
 		const supported: Language[] = ['en', 'ru', 'tr', 'zh', 'ja', 'de', 'fr', 'ko', 'pt', 'es']
 		if (supported.includes(lang)) {
 			await setLanguage(lang)
+			setMainLanguage(lang)
+			updateTrayMenu()
 
 			BrowserWindow.getAllWindows().forEach(win => {
 				if (!win.isDestroyed()) {
