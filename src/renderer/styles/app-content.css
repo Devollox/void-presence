@@ -170,13 +170,20 @@ html.dark .app-workspace {
 	box-shadow: var(--loading-error-secondary-shadow);
 	overflow: hidden;
 	position: relative;
+}
+
+body[data-dnd-active='true'] .app-content {
+	border-color: color-mix(in srgb, var(--focus-ring-color) 25%, transparent);
 	transition:
 		box-shadow 180ms ease,
 		border-color 180ms ease;
 }
 
-body[data-dnd-active='true'] .app-content {
-	border-color: color-mix(in srgb, var(--focus-ring-color) 25%, transparent);
+body[data-dnd-active='false'] .app-content {
+	border: var(--editor-hairline) solid var(--bg-border-color);
+	transition:
+		box-shadow 180ms ease,
+		border-color 180ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {

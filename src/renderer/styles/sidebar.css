@@ -795,6 +795,12 @@
 	display: none;
 }
 
+.help-menu {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
 .help-menu-item {
 	width: 100%;
 	min-height: 32px;
@@ -817,10 +823,6 @@
 	transition:
 		background-color var(--speed-highlightFadeOut) ease,
 		color var(--speed-highlightFadeOut) ease;
-}
-
-.help-menu-item:not(:last-of-type) {
-	margin-bottom: 2px;
 }
 
 .help-menu-item svg {

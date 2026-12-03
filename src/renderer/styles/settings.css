@@ -206,17 +206,18 @@
 	top: calc(100% + 6px);
 	right: 0;
 	z-index: 1000;
-	min-width: 160px;
+	color: var(--content-highlight-color);
+	min-width: 200px;
 	background-color: var(--color-bg-secondary);
 	border: var(--editor-hairline) solid var(--border-secondary);
 	border-radius: var(--radius-card);
 	box-shadow:
 		0 12px 36px rgba(0, 0, 0, 0.18),
 		0 2px 8px rgba(0, 0, 0, 0.08);
-	padding: 4px;
+	padding: 6px;
 	display: flex;
 	flex-direction: column;
-	gap: 1px;
+	gap: 2px;
 	pointer-events: none;
 	opacity: 0;
 	transform: translateY(-4px) scale(0.98);
@@ -236,8 +237,10 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
+	gap: 16px;
 	width: 100%;
-	padding: 6px 8px;
+	height: 32px;
+	padding: 0 8px;
 	border: none;
 	border-radius: var(--radius-chip);
 	background: transparent;
@@ -247,6 +250,7 @@
 	font-weight: 450;
 	cursor: pointer;
 	text-align: left;
+	user-select: none;
 	transition: background-color var(--speed-highlightFadeOut) ease;
 }
 
