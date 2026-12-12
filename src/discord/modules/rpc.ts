@@ -168,7 +168,7 @@ export default function startDiscordRich(sendPayload: (payload: RpcPayload) => v
 		if (!clientId || !cyclesConfig.entries.length) {
 			isConnecting = false
 			sendStatus('RPC_NO_CLIENT_ID')
-			if (sendLog) sendLog(t('rpc.noClientId'), 'warn', 'rpc.noClientId')
+			if (sendLog) sendLog(t('rpc.noClientId'), 'error', 'rpc.noClientId')
 			return
 		}
 
