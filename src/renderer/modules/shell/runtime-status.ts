@@ -1,8 +1,13 @@
 import { t } from 'i18next'
 import { LogEntry, RichPresencePayload } from '../../../types/types'
 
-const logsViewList = document.getElementById('logs-view-list') as HTMLElement | null
-const logsCounter = document.getElementById('logs-counter') as HTMLElement | null
+function getLogsViewList(): HTMLElement | null {
+	return document.getElementById('logs-view-list') as HTMLElement | null
+}
+
+function getLogsCounter(): HTMLElement | null {
+	return document.getElementById('logs-counter') as HTMLElement | null
+}
 
 let currentPresenceRpcStatus = 'RPC_DISABLED'
 let currentCustomStatus = 'CUSTOM_STATUS_DISABLED'
@@ -206,28 +211,30 @@ export function setupStatusDotTooltip(): void {
 		updateStatusDotTooltipRows()
 		updateLogsCounter()
 
-		if (logsViewList) {
-			logsViewList.querySelectorAll<HTMLElement>('.log-item').forEach(item => {
-				const rawType = item.dataset.logType
-				const time = item.dataset.logTime
-				const i18nKey = item.dataset.logI18nKey
-				const i18nArgsRaw = item.dataset.logI18nArgs
-				const rawText = item.dataset.logRawText
+		if (getLogsViewList()) {
+			getLogsViewList()!
+				.querySelectorAll<HTMLElement>('.log-item')
+				.forEach(item => {
+					const rawType = item.dataset.logType
+					const time = item.dataset.logTime
+					const i18nKey = item.dataset.logI18nKey
+					const i18nArgsRaw = item.dataset.logI18nArgs
+					const rawText = item.dataset.logRawText
 
-				const meta = item.querySelector<HTMLElement>('.log-item-meta')
-				const msg = item.querySelector<HTMLElement>('.log-item-message')
-				if (!meta || !time) return
+					const meta = item.querySelector<HTMLElement>('.log-item-meta')
+					const msg = item.querySelector<HTMLElement>('.log-item-message')
+					if (!meta || !time) return
 
-				const type = rawType === 'null' ? null : (rawType as LogBadgeType)
-				meta.textContent = `${getLogLevelText(type)} · ${time}`
+					const type = rawType === 'null' ? null : (rawType as LogBadgeType)
+					meta.textContent = `${getLogLevelText(type)} · ${time}`
 
-				if (msg && i18nKey) {
-					const args = i18nArgsRaw ? (JSON.parse(i18nArgsRaw) as Record<string, string>) : {}
-					renderLogMessage(msg, t(i18nKey, args))
-				} else if (msg && rawText) {
-					renderLogMessage(msg, rawText)
-				}
-			})
+					if (msg && i18nKey) {
+						const args = i18nArgsRaw ? (JSON.parse(i18nArgsRaw) as Record<string, string>) : {}
+						renderLogMessage(msg, t(i18nKey, args))
+					} else if (msg && rawText) {
+						renderLogMessage(msg, rawText)
+					}
+				})
 		}
 	})
 }
@@ -375,9 +382,17 @@ function initializeLogsBadges(): void {
 	})
 }
 
+function ensureLogsBadgeElements(): void {
+	getLogsBadgeTargets().forEach(element => {
+		ensureLogsBadge(element)
+	})
+}
+
 function updateLogsCounter(): void {
-	if (logsCounter && logsViewList) {
-		logsCounter.textContent = `${logsViewList.children.length} ${t('ui.entries')}`
+	const list = getLogsViewList()
+	const counter = getLogsCounter()
+	if (counter && list) {
+		counter.textContent = `${list.children.length} ${t('ui.entries')}`
 	}
 }
 
@@ -410,22 +425,20 @@ function applyLogType(item: HTMLElement, type: LogBadgeType): void {
 }
 
 export function clearLogsView(): void {
-	if (logsViewList) {
-		logsViewList.innerHTML = ''
-	}
-
-	if (logsCounter) {
-		logsCounter.textContent = '0' + t('ui.entries')
-	}
+	const list = getLogsViewList()
+	const counter = getLogsCounter()
+	if (list) list.innerHTML = ''
+	if (counter) counter.textContent = '0' + t('ui.entries')
 
 	lastErrorItem = null
 	lastDownloadItem = null
 }
 
 export function downloadLogsFromView(): void {
-	if (!logsViewList) return
+	if (!getLogsViewList()) return
 
 	const lines: string[] = []
+	const logsViewList = getLogsViewList()!
 
 	logsViewList.querySelectorAll('.log-item').forEach(item => {
 		const meta = item.querySelector<HTMLElement>('.log-item-meta')
@@ -478,7 +491,7 @@ function updateExistingLogItem(
 	level: string,
 	time: string
 ): boolean {
-	if (!item || !logsViewList?.contains(item)) {
+	if (!item || !getLogsViewList()?.contains(item)) {
 		return false
 	}
 
@@ -500,7 +513,23 @@ function updateExistingLogItem(
 }
 
 export function appendLog(entry: LogEntry | string): void {
+	const logsViewList = getLogsViewList()
 	if (!logsViewList) return
+
+	ensureLogsBadgeElements()
+
+	const entryLevel =
+		typeof entry === 'string'
+			? 'info'
+			: ((entry.level || entry.type || 'info') as string).toLowerCase()
+	if (entryLevel === 'error' || entryLevel === 'warn') {
+		getLogsBadgeTargets().forEach(element => {
+			ensureLogsBadge(element)
+			if (!element.dataset.badge || element.dataset.badge !== 'error') {
+				element.dataset.badge = entryLevel === 'error' ? 'error' : 'warn'
+			}
+		})
+	}
 
 	const now = new Date()
 	const time = [now.getHours(), now.getMinutes(), now.getSeconds()]

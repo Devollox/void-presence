@@ -1,5 +1,5 @@
 import { exec } from 'child_process'
-import { CustomStatusItem, StatusStateResult } from 'src/types/types'
+import { CustomStatusItem, StatusStateResult } from '../../types/types'
 import {
 	readDiscordTokenConfig,
 	readFiltersState,
@@ -22,7 +22,6 @@ let activityIntervalMs = 60000
 let lastSignature = ''
 let hasEverBeenReady = false
 let hasLoggedReadyOnce = false
-let isSearchingDiscord = false
 let enabledBrowser = false
 
 const DEFAULT_STATUSES: CustomStatusItem[] = [
@@ -272,7 +271,6 @@ export default function startCustomStatusWorker(): void {
 	lastSignature = ''
 	hasEverBeenReady = false
 	hasLoggedReadyOnce = false
-	isSearchingDiscord = false
 	enabledBrowser = false
 
 	void (async () => {
@@ -300,7 +298,6 @@ export default function startCustomStatusWorker(): void {
 
 	function findAndRestartProcess(): void {
 		if (isStopped || sessionId !== currentSessionId) return
-		isSearchingDiscord = true
 
 		if (sendStatusCustom) {
 			sendStatusCustom('CUSTOM_STATUS_SEARCHING_DISCORD')
@@ -324,7 +321,10 @@ export default function startCustomStatusWorker(): void {
 				return
 			}
 
-			isSearchingDiscord = false
+			if (!isRunning) {
+				setTimeout(findAndRestartProcess, 5000)
+				return
+			}
 
 			if (sendStatusCustom) {
 				sendStatusCustom('CUSTOM_STATUS_CONNECTING')
