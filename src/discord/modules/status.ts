@@ -142,7 +142,6 @@ async function applyCustomStatus(
 
 	const signature = `${item.text}::${item.emoji || ''}`
 	if (signature === lastSignature) return { ok: true }
-	lastSignature = signature
 
 	let lastError: any = null
 
@@ -178,6 +177,7 @@ async function applyCustomStatus(
 			})
 
 			if (response.ok) {
+				lastSignature = signature
 				return { ok: true }
 			} else if (response.status === 429) {
 				const errData = await response.json()
