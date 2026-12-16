@@ -66,7 +66,7 @@ export function importJsonPayload(parsed: unknown, baseName?: string): void {
 				}
 			},
 		})
-		setActiveView('status')
+		setActiveView('configs-status')
 		return
 	}
 
@@ -87,7 +87,7 @@ export function importJsonPayload(parsed: unknown, baseName?: string): void {
 				}
 			},
 		})
-		setActiveView('status')
+		setActiveView('configs-status')
 		return
 	}
 
