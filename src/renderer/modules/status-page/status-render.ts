@@ -23,7 +23,8 @@ function createStatusCard(
 ): void {
 	const items: CustomStatusItem[] = Array.isArray(profile.items) ? profile.items : []
 
-	const preview = items.length > 0 ? `${items[0].text || ''}`.slice(0, 40) || '...' : t('configCard.empty')
+	const preview =
+		items.length > 0 ? `${items[0].text || ''}`.slice(0, 40) || '...' : t('configCard.empty')
 
 	const card = document.createElement('div')
 	card.className = 'config-activity-card'

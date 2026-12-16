@@ -1,4 +1,4 @@
-import { VoidPresenceCtx } from 'src/types/types'
+import { VoidPresenceCtx } from '../../../types/types'
 import {
 	getRecentApps,
 	removeRecentApp,

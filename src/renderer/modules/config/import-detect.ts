@@ -1,4 +1,4 @@
-import { CustomStatusItem, FullState, StoredConfig } from 'src/types/types'
+import { CustomStatusItem, FullState, StoredConfig } from '../../../types/types'
 import { getConfigs, setConfigs } from '../config-page/config-storage'
 import { addStatusProfileFromItems } from '../status-page/status-storage'
 

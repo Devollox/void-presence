@@ -1,16 +1,16 @@
 import { app, BrowserWindow } from 'electron'
 import path from 'path'
+import { cleanupInstallerFolders } from './main/cleanup-updater'
 import { getLanguage, readSettings } from './main/config'
+import { cancelPendingLogin, exchangeActionTicket } from './main/desktop-auth'
 import { getAutoHide, initIpc } from './main/ipc'
 import { sendLog } from './main/logging'
+import { runMigrations } from './main/migration'
 import { setMainLanguage, t } from './main/translations'
 import { createTray } from './main/tray'
 import { checkForUpdates } from './main/updates'
 import { createMainWindow } from './main/window'
-import { cancelPendingLogin, exchangeActionTicket } from './main/desktop-auth'
 import { registerPendingInstall } from './plugins/plugin-installer'
-import { cleanupInstallerFolders } from './main/cleanup-updater'
-import { runMigrations } from './main/migration'
 
 const PROTOCOL = 'voidpresence'
 
@@ -300,7 +300,9 @@ function restoreOrCreateWindow(): void {
 		return
 	}
 
-	void createMainWindow(getAutoHide(), () => isQuitting).then(w => { mainWindow = w })
+	void createMainWindow(getAutoHide(), () => isQuitting).then(w => {
+		mainWindow = w
+	})
 }
 
 const gotTheLock = app.requestSingleInstanceLock()

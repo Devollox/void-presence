@@ -1,4 +1,4 @@
-import { WelcomeLanguageOption, AppTheme, Language } from 'src/types/types'
+import { AppTheme, Language, WelcomeLanguageOption } from '../../../types/types'
 import i18n from '../core/i18n'
 import { setLanguage } from './language'
 

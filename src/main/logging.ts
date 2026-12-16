@@ -1,5 +1,5 @@
 ﻿import { BrowserWindow } from 'electron'
-import { LogLevel } from 'src/types/types'
+import { LogLevel } from '../types/types'
 
 export function sendStatus(status: string) {
 	const win = BrowserWindow.getAllWindows()[0]

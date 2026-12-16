@@ -1,4 +1,4 @@
-import type { UpdateInfo } from 'src/types/types'
+import type { UpdateInfo } from '../../../types/types'
 import { parseMarkdown } from '../shell/changelogs-page'
 import { tNative as t } from '../shell/language'
 import { setActiveView } from '../shell/views-nav'

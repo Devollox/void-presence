@@ -5,8 +5,8 @@ import {
 	PartyCycleEntry,
 	StoredConfig,
 } from '../../../types/types'
-import { closeOverlay, openOverlay } from '../shell/overlay-utils'
 import i18n from '../core/i18n'
+import { closeOverlay, openOverlay } from '../shell/overlay-utils'
 
 const t = (key: string): string => i18n.t(key, { defaultValue: key })
 

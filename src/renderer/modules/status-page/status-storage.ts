@@ -15,7 +15,11 @@ export function setStatusProfiles(items: StoredStatusProfile[]): void {
 	localStorage.setItem(STATUS_PROFILES_KEY, JSON.stringify(items))
 }
 
-export function addStatusProfileFromItems(name: string, items: CustomStatusItem[], createdAt?: string): string {
+export function addStatusProfileFromItems(
+	name: string,
+	items: CustomStatusItem[],
+	createdAt?: string
+): string {
 	const profiles = getStatusProfiles()
 	const ts = createdAt ?? new Date().toISOString()
 	const safeItems: CustomStatusItem[] = (items || []).map(x => ({

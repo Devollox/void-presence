@@ -1,14 +1,14 @@
-﻿import en from '../renderer/locales/en.json'
+﻿import de from '../renderer/locales/de.json'
+import en from '../renderer/locales/en.json'
+import es from '../renderer/locales/es.json'
+import fr from '../renderer/locales/fr.json'
+import ja from '../renderer/locales/ja.json'
+import ko from '../renderer/locales/ko.json'
+import pt from '../renderer/locales/pt.json'
 import ru from '../renderer/locales/ru.json'
 import tr from '../renderer/locales/tr.json'
 import zh from '../renderer/locales/zh.json'
-import ja from '../renderer/locales/ja.json'
-import de from '../renderer/locales/de.json'
-import fr from '../renderer/locales/fr.json'
-import ko from '../renderer/locales/ko.json'
-import pt from '../renderer/locales/pt.json'
-import es from '../renderer/locales/es.json'
-import { Language } from 'src/types/types'
+import { Language } from '../types/types'
 
 interface TranslationDict {
 	[key: string]: unknown

@@ -1,6 +1,6 @@
 import { t } from 'i18next'
-import { showToast, type ToastOptions } from '../shell/toasts'
 import { VoidPresenceCtx } from '../../../types/types'
+import { showToast, type ToastOptions } from '../shell/toasts'
 
 export type Toasts = {
 	showConfigToast: () => void

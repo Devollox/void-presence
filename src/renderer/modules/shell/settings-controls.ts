@@ -1,6 +1,6 @@
-import { getTheme, setTheme } from './theme'
-import { setLanguage } from './language'
 import { AppTheme, Language } from '../../../types/types'
+import { setLanguage } from './language'
+import { getTheme, setTheme } from './theme'
 
 const LANGUAGES: Array<{ code: Language; label: string; nativeLabel: string }> = [
 	{ code: 'en', label: 'English', nativeLabel: 'English' },

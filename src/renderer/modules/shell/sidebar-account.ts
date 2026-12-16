@@ -1,4 +1,4 @@
-import { SidebarAccount } from 'src/types/types'
+import { SidebarAccount } from '../../../types/types'
 import i18n from '../core/i18n'
 import { syncSidebarCollapsibleStates } from './view-sidebar'
 
@@ -54,8 +54,7 @@ export function syncSidebarAccount(
 	}
 
 	const displayName =
-		account?.authorName?.trim() ||
-		i18n.t('account.yourAccount', { defaultValue: 'Your account' })
+		account?.authorName?.trim() || i18n.t('account.yourAccount', { defaultValue: 'Your account' })
 
 	name.textContent = displayName
 

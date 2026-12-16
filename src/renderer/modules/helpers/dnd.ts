@@ -1,4 +1,4 @@
-import { VoidPresenceCtx } from 'src/types/types'
+import { VoidPresenceCtx } from '../../../types/types'
 import { StoredRecentApp, setRecentApps } from '../config-page/config-storage'
 import { attachDnD } from '../config/dnd'
 import { pushLiveStateFromCtx } from '../config/live'

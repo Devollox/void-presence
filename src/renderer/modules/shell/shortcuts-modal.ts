@@ -68,7 +68,8 @@ export default function setupShortcutsModal(): void {
 			tag === 'INPUT' ||
 			tag === 'TEXTAREA' ||
 			(document.activeElement as HTMLElement)?.isContentEditable
-		) return
+		)
+			return
 
 		event.preventDefault()
 		openShortcutsModal()

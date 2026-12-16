@@ -1,6 +1,6 @@
-import { VoidPresenceCtx } from 'src/types/types'
-import { pushLiveStateFromCtx } from '../config/live'
+import { VoidPresenceCtx } from '../../../types/types'
 import { attachDnD } from '../config/dnd'
+import { pushLiveStateFromCtx } from '../config/live'
 
 type ListKey = 'buttonPairs' | 'cycles' | 'imageCycles' | 'party' | 'timeCycles' | 'statusCycles'
 

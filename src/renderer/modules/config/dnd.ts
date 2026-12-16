@@ -1,4 +1,4 @@
-import { DragStateList } from 'src/types/types'
+import { DragStateList } from '../../../types/types'
 
 const DRAG_THRESHOLD = 4
 const DROP_DURATION = 220

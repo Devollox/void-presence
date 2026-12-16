@@ -1,13 +1,13 @@
+import { net, shell } from 'electron'
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import http from 'node:http'
-import { net, shell } from 'electron'
 import {
-	LoginAttempt,
-	DesktopProfile,
 	ActionPayload,
+	DesktopProfile,
 	ImportConfigAction,
 	ImportStatusAction,
-} from 'src/types/types'
+	LoginAttempt,
+} from '../types/types'
 
 const CONNECT_URL = 'https://voidpresence.com/desktop/connect'
 const EXCHANGE_URL = 'https://voidpresence.com/api/auth/desktop/exchange'

@@ -17,6 +17,7 @@ import startCustomStatusWorker, { stopCustomStatusWorker } from '../discord/modu
 import { defaultPlugin } from '../plugins/builtin/default-plugin'
 import { hardwarePlugin } from '../plugins/builtin/hardware-plugin'
 import { smtcPlugin } from '../plugins/builtin/smtc-plugin'
+import { consumePendingInstall, installPluginFromUrl } from '../plugins/plugin-installer'
 import {
 	getActivePluginId,
 	getPluginInfoList,
@@ -27,7 +28,6 @@ import {
 	startAll as startAllPlugins,
 	startPluginsWatcher,
 } from '../plugins/plugin-manager'
-import { consumePendingInstall, installPluginFromUrl } from '../plugins/plugin-installer'
 import {
 	ActivityType,
 	BarStyle,
@@ -58,11 +58,11 @@ import {
 	writeSettings,
 	writeStatusCyclesConfig,
 } from './config'
-import { sendLog, sendStatus, sendStatusCustom, sendStatusCustomPayload } from './logging'
-import { t, setMainLanguage } from './translations'
-import { downloadFile, getInstallDir, isPortable } from './updates'
 import { openDesktopLogin } from './desktop-auth'
+import { sendLog, sendStatus, sendStatusCustom, sendStatusCustomPayload } from './logging'
+import { setMainLanguage, t } from './translations'
 import { updateTrayMenu } from './tray'
+import { downloadFile, getInstallDir, isPortable } from './updates'
 
 let autoHideOnStart = false
 let stopCurrentRpc: (() => void) | null = null

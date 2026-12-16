@@ -1,5 +1,4 @@
 import { exec } from 'child_process'
-import { CustomStatusItem, StatusStateResult } from '../../types/types'
 import {
 	readDiscordTokenConfig,
 	readFiltersState,
@@ -9,6 +8,7 @@ import {
 } from '../../main/config'
 import { sendLog, sendStatusCustom, sendStatusCustomPayload } from '../../main/logging'
 import { t } from '../../main/translations'
+import { CustomStatusItem, StatusStateResult } from '../../types/types'
 
 const DISCORD_API_URL = 'https://discord.com/api/v10/users/@me/settings'
 

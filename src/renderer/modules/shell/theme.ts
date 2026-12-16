@@ -1,4 +1,4 @@
-import { AppTheme } from 'src/types/types'
+import { AppTheme } from '../../../types/types'
 
 const THEME_STORAGE_KEY = 'vp_theme'
 

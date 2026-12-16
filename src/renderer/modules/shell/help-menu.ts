@@ -1,5 +1,5 @@
-import { setActiveView } from './views-nav'
 import { openShortcutsModal } from './shortcuts-modal'
+import { setActiveView } from './views-nav'
 
 let initialized = false
 

@@ -1,4 +1,4 @@
-import { Layout, DragStateSidebar } from 'src/types/types'
+import { DragStateSidebar, Layout } from '../../../types/types'
 
 const STORAGE_KEY = 'sidebar-layout-v1'
 const DRAG_THRESHOLD = 4

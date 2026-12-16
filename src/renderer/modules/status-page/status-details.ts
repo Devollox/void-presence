@@ -1,5 +1,5 @@
-import { StoredStatusProfile } from '../../../types/types'
 import { t } from 'i18next'
+import { StoredStatusProfile } from '../../../types/types'
 import { closeOverlay, openOverlay } from '../shell/overlay-utils'
 
 export function openStatusDetails(profile: StoredStatusProfile): void {
@@ -33,7 +33,8 @@ export function openStatusDetails(profile: StoredStatusProfile): void {
 
 			const sub = document.createElement('div')
 			sub.className = 'config-details-item-sub'
-			sub.textContent = typeof it.emoji === 'string' && it.emoji.trim() ? it.emoji : t('configCard.noEmoji')
+			sub.textContent =
+				typeof it.emoji === 'string' && it.emoji.trim() ? it.emoji : t('configCard.noEmoji')
 
 			main.appendChild(label)
 			main.appendChild(sub)

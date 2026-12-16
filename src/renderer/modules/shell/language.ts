@@ -13,8 +13,16 @@ function isSupportedLanguage(language: string): language is SupportedLanguage {
 
 export function applyLanguage(lang: string): void {
 	document.body.classList.remove(
-		'lang-en', 'lang-ru', 'lang-tr', 'lang-zh', 'lang-ja',
-		'lang-de', 'lang-fr', 'lang-ko', 'lang-pt', 'lang-es'
+		'lang-en',
+		'lang-ru',
+		'lang-tr',
+		'lang-zh',
+		'lang-ja',
+		'lang-de',
+		'lang-fr',
+		'lang-ko',
+		'lang-pt',
+		'lang-es'
 	)
 
 	document.body.classList.add(`lang-${lang}`)

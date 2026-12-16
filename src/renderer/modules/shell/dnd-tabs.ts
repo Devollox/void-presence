@@ -1,4 +1,4 @@
-import { DragState } from 'src/types/types'
+import { DragState } from '../../../types/types'
 
 export default function setupTabsDnd(onReorder?: (orderedIds: string[]) => void): void {
 	const element = document.querySelector<HTMLElement>('.tabs-scroll-container')

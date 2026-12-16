@@ -39,10 +39,7 @@ export function openUploadConfirm(cfg: StoredConfig, onConfirm: () => void): voi
 	openOverlay(overlay)
 }
 
-export function openStatusUploadConfirm(
-	profile: StoredStatusProfile,
-	onConfirm: () => void
-): void {
+export function openStatusUploadConfirm(profile: StoredStatusProfile, onConfirm: () => void): void {
 	const overlay = document.getElementById('status-upload-confirm-overlay') as HTMLElement | null
 	if (!overlay) return
 
@@ -50,12 +47,8 @@ export function openStatusUploadConfirm(
 		'status-upload-confirm-close'
 	) as HTMLButtonElement | null
 	const okBtn = document.getElementById('status-upload-confirm-ok') as HTMLButtonElement | null
-	const info = document.getElementById(
-		'status-upload-confirm-profile-info'
-	) as HTMLElement | null
-	const backdrop = document.getElementById(
-		'status-upload-confirm-backdrop'
-	) as HTMLElement | null
+	const info = document.getElementById('status-upload-confirm-profile-info') as HTMLElement | null
+	const backdrop = document.getElementById('status-upload-confirm-backdrop') as HTMLElement | null
 
 	if (!closeBtn || !okBtn || !info) return
 

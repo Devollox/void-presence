@@ -1,7 +1,7 @@
-import type { AccountProfile } from 'src/types/types'
-import { setActiveView } from './views-nav'
-import { syncSidebarAccount } from './sidebar-account'
+import type { AccountProfile } from '../../../types/types'
 import i18n from '../core/i18n'
+import { syncSidebarAccount } from './sidebar-account'
+import { setActiveView } from './views-nav'
 
 const STORAGE_KEYS = ['authorId', 'authorName', 'authorProvider', 'authorAvatar'] as const
 

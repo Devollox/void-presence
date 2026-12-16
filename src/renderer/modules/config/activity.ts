@@ -5,9 +5,18 @@ type ActivityTypeLocal = 'playing' | 'watching' | 'listening' | 'competing'
 export function setupActivityTypeControls(): void {
 	const activityButtons = [
 		{ type: 'playing' as ActivityTypeLocal, el: document.getElementById('activity-type-playing') },
-		{ type: 'watching' as ActivityTypeLocal, el: document.getElementById('activity-type-watching') },
-		{ type: 'listening' as ActivityTypeLocal, el: document.getElementById('activity-type-listening') },
-		{ type: 'competing' as ActivityTypeLocal, el: document.getElementById('activity-type-competing') },
+		{
+			type: 'watching' as ActivityTypeLocal,
+			el: document.getElementById('activity-type-watching'),
+		},
+		{
+			type: 'listening' as ActivityTypeLocal,
+			el: document.getElementById('activity-type-listening'),
+		},
+		{
+			type: 'competing' as ActivityTypeLocal,
+			el: document.getElementById('activity-type-competing'),
+		},
 	]
 
 	function applyActivity(type: ActivityTypeLocal) {
