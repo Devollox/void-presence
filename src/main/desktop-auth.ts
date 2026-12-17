@@ -9,9 +9,9 @@ import {
 	LoginAttempt,
 } from '../types/types'
 
-const CONNECT_URL = 'https://voidpresence.com/desktop/connect'
+const CONNECT_URL = 'https://voidpresence.com/api/auth/desktop/connect'
 const EXCHANGE_URL = 'https://voidpresence.com/api/auth/desktop/exchange'
-const ACTION_EXCHANGE_URL = 'https://voidpresence.com/api/action/exchange'
+const ACTION_EXCHANGE_URL = 'https://voidpresence.com/api/auth/desktop/action/exchange'
 
 const ATTEMPT_TTL = 10 * 60 * 1000
 const REQUEST_TIMEOUT = 15000

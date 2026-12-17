@@ -7,6 +7,7 @@ const STORAGE_KEYS = ['authorId', 'authorName', 'authorProvider', 'authorAvatar'
 
 let initialized = false
 let openingBrowser = false
+let openingBrowserTimer: ReturnType<typeof setTimeout> | null = null
 
 function cleanText(value: unknown): string {
 	return typeof value === 'string' ? value.trim() : ''
@@ -376,6 +377,12 @@ export default function setupAccountModal(): void {
 		setFeedback('')
 		refreshAccountUI()
 
+		openingBrowserTimer = setTimeout(() => {
+			openingBrowser = false
+			openingBrowserTimer = null
+			refreshAccountUI()
+		}, 5000)
+
 		try {
 			const api = window.electronAPI
 
@@ -394,6 +401,11 @@ export default function setupAccountModal(): void {
 			setFeedback(message, true)
 			positionMenu()
 		} finally {
+			if (openingBrowserTimer !== null) {
+				clearTimeout(openingBrowserTimer)
+				openingBrowserTimer = null
+			}
+
 			openingBrowser = false
 			refreshAccountUI()
 		}

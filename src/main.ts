@@ -116,16 +116,6 @@ async function handleUrl(rawUrl: string): Promise<void> {
 
 	const host = url.hostname
 
-	if (host === 'auth') {
-		sendActionError(
-			win,
-			'unsupported',
-			'This authorization method is no longer supported. Start login again from the app.'
-		)
-
-		return
-	}
-
 	if (host === 'action') {
 		const ticket = getSingleParam(url, 'ticket')
 
