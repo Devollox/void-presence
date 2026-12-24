@@ -1,4 +1,4 @@
-<img width="3844" height="793" alt="banner" src="https://github.com/user-attachments/assets/ff426959-a128-41bc-922c-a971a877fce9" />
+<img width="1200" height="315" alt="preview (1)" src="https://github.com/user-attachments/assets/1b47a5a6-a385-4005-9475-13bd9e7457f7" />
 
 <img width="1920" height="1080" alt="screenshot" src="https://github.com/user-attachments/assets/ad409ce8-4dd0-4d3e-bc16-1d04ea0c4318" />
 <img width="1920" height="1032" alt="screenshot2" src="https://github.com/user-attachments/assets/daba103b-8fdf-4153-99ab-18d8bb019da8" />
@@ -178,7 +178,7 @@ Plugins run in the Electron **main process**. Only install plugins from sources 
 Made with ❤️ by [Devollox](https://github.com/Devollox)
 
 <p align="left">
-  <img width="128" height="128" alt="avatar" src="https://github.com/user-attachments/assets/32b65183-a39c-4871-bb37-5fbe01ecaade" />
+  <img width="128" height="128" alt="avatar" src="https://github.com/user-attachments/assets/f8ef652d-2f86-4976-a4b1-9c1e5802c4d4" />
 </p>
 
 > **Void Presence** – Control your Discord presence. Own your story.
