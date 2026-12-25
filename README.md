@@ -1,8 +1,5 @@
 <img width="1200" height="315" alt="preview (1)" src="https://github.com/user-attachments/assets/1b47a5a6-a385-4005-9475-13bd9e7457f7" />
 
-<img width="1920" height="1080" alt="screenshot" src="https://github.com/user-attachments/assets/ad409ce8-4dd0-4d3e-bc16-1d04ea0c4318" />
-<img width="1920" height="1032" alt="screenshot2" src="https://github.com/user-attachments/assets/daba103b-8fdf-4153-99ab-18d8bb019da8" />
-
 https://github.com/user-attachments/assets/57fffa33-626d-467f-80a1-0df338f0f65a
 
 > **Void Presence** – Advanced Discord Rich Presence manager with a plugin system, hardware monitoring, music detection, and full control over your activity display.
