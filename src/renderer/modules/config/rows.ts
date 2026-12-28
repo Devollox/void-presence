@@ -192,6 +192,7 @@ export function createImageCycleRow(
 	chipLabel.className = 'presence-list-image-chip-label'
 	chipLabel.dataset.placeholder = t('placeholders.largeImageUrl')
 	chipLabel.dataset.i18nPlaceholder = 'placeholders.largeImageUrl'
+	chipLabel.dataset.i18nChipPlaceholder = 'placeholders.largeImageUrl'
 	chipLabel.textContent = getImageFileName(largeImageUrl)
 
 	const largeImageInput = document.createElement('input')
@@ -284,6 +285,7 @@ export function createImageCycleRow(
 	smallChipLabel.className = 'presence-list-image-chip-label'
 	smallChipLabel.dataset.placeholder = t('placeholders.smallImageUrlOptional')
 	smallChipLabel.dataset.i18nPlaceholder = 'placeholders.smallImageUrlOptional'
+	smallChipLabel.dataset.i18nChipPlaceholder = 'placeholders.smallImageUrlOptional'
 	smallChipLabel.textContent = getImageFileName(smallImageUrl)
 
 	const smallImageInput = document.createElement('input')

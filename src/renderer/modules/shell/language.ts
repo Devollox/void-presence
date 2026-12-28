@@ -55,6 +55,13 @@ export function applyLanguage(lang: string): void {
 		}
 	})
 
+	document.querySelectorAll<HTMLElement>('[data-i18n-chip-placeholder]').forEach(el => {
+		const key = el.getAttribute('data-i18n-chip-placeholder')
+		if (key) {
+			el.dataset.placeholder = i18n.t(key)
+		}
+	})
+
 	document.querySelectorAll<HTMLElement>('.timestamp-mode-btn[data-language]').forEach(btn => {
 		const btnLang = btn.getAttribute('data-language')
 		btn.setAttribute('data-active', btnLang === lang ? 'true' : 'false')
