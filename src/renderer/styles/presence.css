@@ -927,3 +927,112 @@ html[data-cloud-tutorial-done] #cloud-tutorial-status-card {
 		transition: none;
 	}
 }
+
+.presence-list-image-chip-wrapper {
+	position: relative;
+	flex: 1;
+	min-width: 100px;
+	max-width: 200px;
+	height: 28px;
+	flex-shrink: 0;
+	overflow: hidden;
+}
+
+.presence-list-image-chip {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 8px 0 4px;
+	border: var(--editor-hairline) solid var(--border-secondary);
+	border-radius: var(--radius-control);
+	background-color: var(--color-bg-quaternary);
+	cursor: pointer;
+	overflow: hidden;
+	opacity: 1;
+	pointer-events: auto;
+	transition:
+		opacity var(--speed-quickTransition) ease,
+		border-color var(--speed-highlightFadeOut) ease;
+}
+
+.presence-list-image-chip-wrapper[data-editing='true'] .presence-list-image-chip {
+	opacity: 0;
+	pointer-events: none;
+	transition-duration: 0s;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+	.presence-list-image-chip:hover {
+		border-color: var(--focus-ring-color, var(--border-secondary));
+		transition-duration: var(--speed-highlightFadeIn);
+	}
+}
+
+.presence-list-image-chip-img {
+	width: 20px;
+	height: 20px;
+	flex-shrink: 0;
+	border-radius: 4px;
+	object-fit: cover;
+	background-color: var(--color-bg-tertiary);
+}
+
+.presence-list-image-chip-label {
+	font-size: 12px;
+	font-weight: 450;
+	color: var(--content-highlight-color);
+	white-space: nowrap;
+	overflow: hidden;
+	flex: 1;
+	min-width: 0;
+	margin-left: 4px;
+	margin-top: 2px;
+}
+
+.presence-list-image-chip-label:empty::after {
+	content: attr(data-placeholder);
+	color: var(--text-tertiary);
+}
+
+.presence-list-image-chip-input {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	width: 100%;
+	box-sizing: border-box;
+	flex: none;
+	padding: 0 8px;
+	border: var(--editor-hairline) solid transparent;
+	border-radius: var(--radius-control);
+	outline: none;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity var(--speed-quickTransition) ease;
+}
+
+.presence-list-image-chip-wrapper[data-editing='true'] .presence-list-image-chip-input {
+	border-color: var(--focus-ring-color, var(--border-secondary));
+	opacity: 1;
+	pointer-events: auto;
+	transition-duration: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.presence-list-image-chip,
+	.presence-list-image-chip-input {
+		transition: none;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.presence-list-image-chip,
+	.presence-list-image-chip-input {
+		transition: none;
+	}
+}
