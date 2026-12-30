@@ -1,11 +1,11 @@
 ﻿import { contextBridge, ipcRenderer } from 'electron'
-import { Language } from './main/translations'
 import { PluginInfo } from './plugins/plugin-types'
 import {
 	ButtonPair,
 	CycleEntry,
 	FullState,
 	ImageCycleEntry,
+	Language,
 	LogEntry,
 	PartyConfig,
 	RpcPayload,
@@ -65,6 +65,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
 	},
 	setAutoHide: (value: boolean) => ipcRenderer.invoke('set-auto-hide', value),
 	getAutoHide: () => ipcRenderer.invoke('get-auto-hide'),
+	setTheme: (theme: string) => ipcRenderer.invoke('settings:set-theme', theme),
+	rendererReady: () => ipcRenderer.send('renderer:ready'),
 	setActivityInterval: (sec: number) => ipcRenderer.invoke('set-activity-interval', sec),
 	uploadConfig: (config: {
 		title: string
@@ -83,20 +85,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
 		ipcRenderer.invoke('set-timestamp-config', cfg),
 	resetPersistTimestamp: () => ipcRenderer.invoke('reset-persist-timestamp'),
 	setActivityType: (type: string) => ipcRenderer.invoke('set-activity-type', type),
-	openDiscordDeveloperAuthorId: () => {
-		ipcRenderer.invoke('open-discord-author-id')
-	},
-	openDiscordDeveloperPortal: () => {
-		ipcRenderer.invoke('open-discord-client-id')
-	},
-	openDiscordGetTokenVideo: () => {
-		ipcRenderer.invoke('open-discord-token-id')
-	},
-	openDiscordGetTokenVideoError: () => {
-		ipcRenderer.invoke('open-discord-token-error-id')
-	},
-	openSupportSite: () => ipcRenderer.invoke('support:open-site'),
-	openSupportDiscord: () => ipcRenderer.invoke('support:open-discord'),
 	openExternal: (url: string) => ipcRenderer.invoke('shell:open-external', url),
 	clearLogs: () => ipcRenderer.invoke('logs:clear'),
 	downloadLogs: () => ipcRenderer.invoke('logs:download'),
@@ -137,10 +125,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
 	getLanguage: () => ipcRenderer.invoke('get-language'),
 	setLanguage: (lang: Language) => ipcRenderer.invoke('set-language', lang),
 	onImportConfigFromProtocol: (callback: (payload: unknown) => void) => {
-		ipcRenderer.on('IMPORT_CONFIG_FROM_PROTOCOL', (_event, payload) => callback(payload))
+		ipcRenderer.on('ACTION_IMPORT_CONFIG', (_event, payload) => callback(payload))
 	},
 	onImportStatusFromProtocol: (callback: (payload: unknown) => void) => {
-		ipcRenderer.on('IMPORT_STATUS_FROM_PROTOCOL', (_event, payload) => callback(payload))
+		ipcRenderer.on('ACTION_IMPORT_STATUS', (_event, payload) => callback(payload))
 	},
 	onActivateView: (callback: (payload: { view: string }) => void) => {
 		ipcRenderer.on('ACTIVATE_VIEW_FROM_PROTOCOL', (_event, payload) => callback(payload))
@@ -171,8 +159,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
 	onPluginToast: (handler: (payload: { message: string }) => void) => {
 		ipcRenderer.on('plugin:toast', (_event, payload) => handler(payload))
 	},
-	pluginsInstallFromUrl: (url: string, isZip = false) => ipcRenderer.invoke('plugins:install-from-url', url, isZip),
+	pluginsInstallConfirmed: (pluginId: string) =>
+		ipcRenderer.invoke('plugins:install-confirmed', pluginId),
 	onInstallPluginFromUrl: (handler: (payload: { url: string }) => void) => {
-		ipcRenderer.on('INSTALL_PLUGIN_FROM_URL', (_event, payload) => handler(payload))
+		ipcRenderer.on('ACTION_INSTALL_PLUGIN', (_event, payload) => handler(payload))
+	},
+
+	openLogin: (): Promise<void> => ipcRenderer.invoke('account:open-login'),
+
+	onProtocolError: (handler: (payload: { code: string; message: string }) => void) => {
+		ipcRenderer.on('PROTOCOL_ERROR', (_event, payload) => handler(payload))
 	},
 })

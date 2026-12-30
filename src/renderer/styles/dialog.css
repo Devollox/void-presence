@@ -1,0 +1,590 @@
+.dialog {
+	position: fixed;
+	inset: 0;
+	z-index: 2000;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	padding: 24px;
+}
+
+.dialog[hidden] {
+	display: none;
+}
+
+.dialog-backdrop {
+	position: absolute;
+	inset: 0;
+
+	background-color: rgba(0, 0, 0, 0.45);
+
+	opacity: 0;
+	transition: opacity var(--speed-regularTransition) var(--ease-out-cubic);
+}
+
+.dialog[data-open='true'] .dialog-backdrop {
+	opacity: 1;
+}
+
+.dialog-panel {
+	position: relative;
+	z-index: 1;
+
+	width: 100%;
+	max-width: 400px;
+	max-height: calc(100vh - 48px);
+
+	display: flex;
+	flex-direction: column;
+
+	border: var(--editor-hairline) solid var(--border-secondary);
+	border-radius: var(--radius-card);
+
+	background-color: var(--color-bg-secondary);
+	box-shadow: 0 8px 40px rgba(0, 0, 0, 0.28);
+
+	overflow: hidden;
+
+	opacity: 0;
+	transform: translateY(8px) scale(0.97);
+
+	transition:
+		opacity var(--speed-regularTransition) var(--ease-out-cubic),
+		transform var(--speed-regularTransition) var(--ease-out-cubic);
+}
+
+.dialog[data-open='true'] .dialog-panel {
+	opacity: 1;
+	transform: translateY(0) scale(1);
+}
+
+.dialog[data-closing] .dialog-backdrop {
+	opacity: 0;
+}
+
+.dialog[data-closing] .dialog-panel {
+	opacity: 0;
+	transform: translateY(4px) scale(0.98);
+}
+
+.dialog-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+
+	flex-shrink: 0;
+
+	padding: 16px 16px 12px;
+
+	border-bottom: var(--editor-hairline) solid var(--border-secondary);
+}
+
+.dialog-title {
+	margin: 0;
+
+	font-size: 14px;
+	font-weight: 600;
+
+	color: var(--content-highlight-color);
+}
+
+.dialog-close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+
+	width: 24px;
+	height: 24px;
+
+	padding: 0;
+
+	border: none;
+	border-radius: var(--radius-chip);
+
+	background-color: transparent;
+	color: var(--text-tertiary);
+
+	cursor: pointer;
+
+	transition:
+		background-color var(--speed-highlightFadeOut) ease,
+		color var(--speed-highlightFadeOut) ease;
+}
+
+.dialog-close:focus-visible {
+	outline: var(--focus-ring-outline);
+	outline-offset: 2px;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+	.dialog-close:hover {
+		background-color: var(--control-tertiary-hover);
+		color: var(--content-highlight-color);
+	}
+}
+
+.dialog-body {
+	flex: 1;
+
+	overflow-y: auto;
+
+	padding: 8px 8px 8px;
+
+	scrollbar-width: thin;
+	scrollbar-color: transparent transparent;
+}
+
+.dialog-body:hover {
+	scrollbar-color: var(--border-secondary) transparent;
+}
+
+.dialog-section {
+	margin-bottom: 0;
+}
+
+.dialog-section + .dialog-section {
+	margin-top: 8px;
+}
+
+.dialog-section[data-visible='false'] {
+	display: none;
+}
+
+.dialog-section-title {
+	margin: 0;
+
+	padding: 8px 8px 4px;
+
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+
+	color: var(--text-tertiary);
+}
+
+.dialog-section-header-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+
+	padding: 8px 8px 4px;
+}
+
+.dialog-section-header-row .dialog-section-title {
+	padding: 0;
+}
+
+.dialog-option-list {
+	display: flex;
+	flex-direction: column;
+
+	gap: 2px;
+}
+
+.dialog-option {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+
+	gap: 12px;
+
+	min-height: 34px;
+
+	padding: 5px 8px;
+
+	border: none;
+	border-radius: var(--radius-control);
+
+	background-color: transparent;
+
+	color: var(--content-highlight-color);
+
+	font: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	text-align: left;
+
+	cursor: pointer;
+
+	transition:
+		background-color var(--speed-highlightFadeOut) ease,
+		color var(--speed-highlightFadeOut) ease;
+}
+
+.dialog-option[data-active='true'] {
+	background-color: var(--control-tertiary-selected);
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+	.dialog-option:hover:not([data-active='true']) {
+		background-color: var(--control-tertiary-hover);
+	}
+}
+
+.dialog-option:active {
+	background-color: var(--control-tertiary-selected);
+
+	transition-duration: 0s;
+}
+
+.dialog-option:focus-visible {
+	outline: var(--focus-ring-outline);
+	outline-offset: -2px;
+}
+
+.dialog-option-left {
+	display: flex;
+	align-items: center;
+
+	gap: 10px;
+
+	flex: 1;
+	min-width: 0;
+}
+
+.dialog-option-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	width: 20px;
+	height: 20px;
+
+	flex-shrink: 0;
+
+	color: var(--text-secondary);
+}
+
+.dialog-option[data-active='true'] .dialog-option-icon {
+	color: var(--content-highlight-color);
+}
+
+.dialog-option-body {
+	display: flex;
+	flex-direction: column;
+
+	gap: 1px;
+
+	min-width: 0;
+	flex: 1;
+}
+
+.dialog-option-label {
+	font-size: 13px;
+	font-weight: 500;
+
+	color: var(--content-highlight-color);
+}
+
+.dialog-option-hint {
+	font-size: 12px;
+	font-weight: 450;
+	color: var(--text-tertiary);
+	overflow: hidden;
+	text-overflow: clip;
+	white-space: nowrap;
+	-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent 100%);
+	mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent 100%);
+}
+
+.dialog-option-check {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	width: 16px;
+	height: 16px;
+
+	flex-shrink: 0;
+
+	color: var(--content-highlight-color);
+
+	opacity: 0;
+
+	transition: opacity var(--speed-highlightFadeOut) ease;
+}
+
+.dialog-option[data-active='true'] .dialog-option-check {
+	opacity: 0.45;
+}
+
+.dialog-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+
+	gap: 16px;
+
+	min-height: 32px;
+
+	padding: 0 8px;
+}
+
+.dialog-row + .dialog-row {
+	border-top: var(--editor-hairline) solid var(--border-secondary);
+}
+
+.dialog-row-label {
+	flex: 1;
+
+	font-size: 13px;
+	font-weight: 500;
+
+	color: var(--content-highlight-color);
+}
+
+.dialog-row-hint {
+	font-size: 12px;
+	font-weight: 450;
+
+	color: var(--text-tertiary);
+}
+
+.dialog-input {
+	height: 26px;
+
+	padding: 0 8px;
+
+	border: var(--editor-hairline) solid var(--border-secondary);
+	border-radius: var(--radius-control);
+
+	background-color: var(--color-bg-tertiary);
+
+	color: var(--content-highlight-color);
+
+	font: inherit;
+	font-size: 13px;
+
+	outline: none;
+
+	flex-shrink: 0;
+
+	transition: border-color var(--speed-highlightFadeOut) ease;
+}
+
+.dialog-input:focus {
+	border-color: var(--focus-ring-color);
+}
+
+.dialog-input::placeholder {
+	color: var(--text-tertiary);
+	font-weight: 450;
+}
+
+.dialog-btn {
+	display: inline-flex;
+	align-items: center;
+
+	height: 26px;
+
+	padding: 0 12px;
+
+	border: var(--editor-hairline) solid var(--border-secondary);
+	border-radius: var(--radius-control);
+
+	background-color: var(--color-bg-tertiary);
+
+	color: var(--content-highlight-color);
+
+	font: inherit;
+	font-size: 12px;
+	font-weight: 500;
+
+	cursor: pointer;
+	white-space: nowrap;
+
+	transition: background-color var(--speed-highlightFadeOut) ease;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+	.dialog-btn:hover {
+		background-color: var(--control-tertiary-hover);
+	}
+}
+
+.dialog-btn:active {
+	background-color: var(--control-tertiary-selected);
+
+	transition-duration: 0s;
+}
+
+.dialog-btn--ghost {
+	background-color: transparent;
+	color: var(--text-secondary);
+}
+
+.dialog-btn--ghost:active {
+	background-color: var(--control-tertiary-selected);
+	transition-duration: 0s;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+	.dialog-btn--ghost:hover {
+		background-color: var(--control-tertiary-hover);
+		color: var(--content-highlight-color);
+	}
+}
+
+.dialog-field-row[data-visible='false'] {
+	display: none;
+}
+
+.dialog-field-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 34px;
+	padding: 5px 8px;
+	border-radius: var(--radius-control);
+}
+
+.dialog-field-label {
+	flex: 1;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--content-highlight-color);
+	white-space: nowrap;
+}
+
+.dialog-field-input {
+	width: 96px;
+	height: 26px;
+	flex-shrink: 0;
+	padding: 0 8px;
+	border: var(--editor-hairline) solid var(--border-secondary);
+	border-radius: var(--radius-control);
+	background-color: var(--color-bg-tertiary);
+	color: var(--content-highlight-color);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 450;
+	outline: none;
+	transition: border-color var(--speed-highlightFadeOut) ease;
+}
+
+.dialog-field-input:focus {
+	border-color: var(--focus-ring-color);
+}
+
+.dialog-field-input::placeholder {
+	color: var(--text-tertiary);
+	font-weight: 450;
+}
+
+.dialog-field-btn {
+	flex-shrink: 0;
+	height: 26px;
+	padding: 0 12px;
+	border: var(--editor-hairline) solid var(--border-secondary);
+	border-radius: var(--radius-control);
+	background-color: transparent;
+	color: var(--text-secondary);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	white-space: nowrap;
+	transition:
+		background-color var(--speed-highlightFadeOut) ease,
+		color var(--speed-highlightFadeOut) ease;
+}
+
+.dialog-field-btn:focus-visible {
+	outline: var(--focus-ring-outline);
+	outline-offset: 2px;
+}
+
+.dialog-field-btn:active {
+	background-color: var(--control-tertiary-selected);
+	color: var(--content-highlight-color);
+	transition-duration: 0s;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+	.dialog-field-btn:hover {
+		background-color: var(--control-tertiary-hover);
+		color: var(--content-highlight-color);
+		transition-duration: var(--speed-highlightFadeIn);
+	}
+}
+
+.presence-trigger-btn {
+	display: inline-flex;
+	align-items: center;
+
+	gap: 6px;
+
+	height: 26px;
+
+	padding: 0 10px;
+
+	border: var(--editor-hairline) solid var(--border-secondary);
+	border-radius: var(--radius-control);
+
+	background-color: var(--color-bg-tertiary);
+
+	color: var(--content-highlight-color);
+
+	font: inherit;
+	font-size: 12px;
+	font-weight: 500;
+
+	cursor: pointer;
+	white-space: nowrap;
+
+	flex-shrink: 0;
+
+	transition:
+		background-color var(--speed-highlightFadeOut) ease,
+		border-color var(--speed-highlightFadeOut) ease;
+}
+
+.presence-trigger-btn svg {
+	opacity: 0.4;
+	display: block;
+
+	transform: rotate(0deg);
+	transform-origin: center;
+	will-change: transform;
+
+	transition:
+		transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+		opacity 120ms ease;
+}
+
+.presence-trigger-btn[aria-expanded='true'] svg {
+	transform: rotate(180deg);
+}
+
+.presence-trigger-btn:focus-visible {
+	outline: var(--focus-ring-outline);
+	outline-offset: 2px;
+}
+
+.presence-trigger-btn:active {
+	background-color: var(--control-tertiary-selected);
+
+	transition-duration: 0s;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+	.presence-trigger-btn:hover {
+		background-color: var(--control-tertiary-hover);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dialog-backdrop,
+	.dialog-panel,
+	.dialog-close,
+	.dialog-option,
+	.dialog-option-check,
+	.dialog-btn,
+	.dialog-field-input,
+	.dialog-field-btn {
+		transition: none;
+	}
+}

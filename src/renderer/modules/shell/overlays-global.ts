@@ -1,46 +1,50 @@
-function closeOverlay(overlayId: string) {
-	const overlay = document.getElementById(overlayId) as HTMLElement | null
-	if (!overlay) return
-	overlay.setAttribute('data-open', 'false')
+import { closeOverlay, getTopOpenOverlay } from './overlay-utils'
 
-	if (overlayId === 'import-overlay') {
+const OVERLAY_IDS = [
+	'config-details-overlay',
+	'status-details-overlay',
+	'status-import-overlay',
+	'status-upload-confirm-overlay',
+	'update-overlay',
+	'import-overlay',
+]
+
+function closeById(id: string): void {
+	const overlay = document.getElementById(id)
+	if (!(overlay instanceof HTMLElement)) return
+
+	if (id === 'import-overlay') {
 		const input = document.getElementById('import-file-input') as HTMLInputElement | null
-		if (input) input.value = ''
+		closeOverlay(overlay, () => {
+			if (input) input.value = ''
+		})
+	} else if (id === 'status-import-overlay') {
+		const input = document.getElementById('status-import-file-input') as HTMLInputElement | null
+		closeOverlay(overlay, () => {
+			if (input) input.value = ''
+		})
+	} else {
+		closeOverlay(overlay)
 	}
 }
 
 document.addEventListener('keydown', event => {
 	if (event.key !== 'Escape') return
 
-	const tag = (document.activeElement?.tagName || '').toUpperCase()
+	const tag = (document.activeElement?.tagName ?? '').toUpperCase()
 	if (tag === 'INPUT' || tag === 'TEXTAREA') return
 
-	const importOverlay = document.getElementById('import-overlay')
-	const detailsOverlay = document.getElementById('config-details-overlay')
-	const uploadOverlay = document.getElementById('upload-confirm-overlay')
-	const updateOverlay = document.getElementById('update-overlay')
+	const top = getTopOpenOverlay(OVERLAY_IDS)
+	if (!top) return
 
-	if (importOverlay && importOverlay.getAttribute('data-open') === 'true') {
-		event.preventDefault()
-		closeOverlay('import-overlay')
-		return
-	}
+	event.preventDefault()
+	closeById(top.id)
+})
 
-	if (updateOverlay && updateOverlay.getAttribute('data-open') === 'true') {
-		event.preventDefault()
-		closeOverlay('update-overlay')
-		return
-	}
-
-	if (uploadOverlay && uploadOverlay.getAttribute('data-open') === 'true') {
-		event.preventDefault()
-		closeOverlay('upload-confirm-overlay')
-		return
-	}
-
-	if (detailsOverlay && detailsOverlay.getAttribute('data-open') === 'true') {
-		event.preventDefault()
-		closeOverlay('config-details-overlay')
-		return
-	}
+document.addEventListener('click', event => {
+	const backdrop = (event.target as HTMLElement).closest<HTMLElement>('[data-backdrop-for]')
+	if (!backdrop) return
+	const targetId = backdrop.dataset.backdropFor
+	if (!targetId) return
+	closeById(targetId)
 })

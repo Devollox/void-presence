@@ -1,4 +1,7 @@
-﻿import { t } from 'i18next'
+﻿import { initPreloadState } from './modules/shell/preinit'
+initPreloadState()
+
+import i18n from './modules/core/i18n'
 import { setupConfigPage } from './modules/config-page/config-page'
 import { setupActivityTypeControls } from './modules/config/activity'
 import { setupClientIdControls } from './modules/config/clientId-controls'
@@ -9,10 +12,12 @@ import { setupIntervalControl } from './modules/core/state'
 import { setupConfigDetailsOverlay } from './modules/modals/details'
 import { setupGlobalDrop } from './modules/modals/global-drop'
 import { importJsonPayload, setupImportOverlay } from './modules/modals/import'
-import { setupStatusTutorialButtons, setupTutorials } from './modules/modals/tutorials'
+import { setupTutorials } from './modules/modals/tutorials'
 import './modules/modals/update'
 import { initUpdateOverlay } from './modules/modals/update'
+import { setupChangelogsPage, syncChangelogUnreadDot } from './modules/shell/changelogs-page'
 import { setupPluginsPage } from './modules/plugins/plugins-page'
+import setupTabsDnd from './modules/shell/dnd-tabs'
 import { initLanguage } from './modules/shell/language'
 import { updatePlaceholders } from './modules/shell/placeholders'
 import { updateStatusStatus, updateStatusText } from './modules/shell/runtime-status'
@@ -20,14 +25,16 @@ import {
 	setupAutoHideToggle,
 	setupAutoLaunchToggle,
 	setupCustomStatusControls,
-	setupPluginsExternalButtons,
 	setupPresenceControls,
 	setupRpcEnabledToggle,
 	setupStatusEnabledBrowserToggle,
 	setupStatusEnabledToggle,
 	setupSupportAndLogsButtons,
 } from './modules/shell/toggles'
-import { setActiveView, updateInfo, updateStatus } from './modules/shell/views'
+import setupTooltips from './modules/shell/tooltip'
+import setupSidebarToggle, { syncSidebarCollapsibleStates } from './modules/shell/view-sidebar'
+import { updateInfo, updateStatus, setupStatusDotTooltip } from './modules/shell/views'
+import setupViewsNavigation, { setActiveView } from './modules/shell/views-nav'
 import { setupWindowControls } from './modules/shell/window-controls'
 import { setupStatusDetailsOverlay } from './modules/status-page/status-details'
 import { setupStatusImportOverlay } from './modules/status-page/status-import'
@@ -36,151 +43,294 @@ import {
 	renderStatusProfiles,
 	setupStatusIntervalControl,
 } from './modules/status-page/status-render'
+import setupAccountModal, { acceptAccountProfile } from './modules/shell/account'
+import setupSidebarDnd from './modules/shell/sidebar-dnd'
+import initSidebarPeek from './modules/shell/sidebar-peek'
+import { setupWelcomeScreen } from './modules/shell/welcome'
+import { initTheme } from './modules/shell/theme'
+import setupHelpMenu from './modules/shell/help-menu'
+import setupShortcutsModal, { openShortcutsModal } from './modules/shell/shortcuts-modal'
+import setupRecentAppsModal from './modules/shell/recent-apps-modal'
+import { setupSettingsTheme, setupSettingsLanguage } from './modules/shell/settings-controls'
+import { setupTimestampModal } from './modules/presence/timestamp-modal'
+import { setupActivityDialog } from './modules/presence/activity-dialog'
+import { setupOverflowMasks } from './modules/shell/overflow-mask'
 
-document.addEventListener('DOMContentLoaded', async () => {
-	initLanguage()
-	updatePlaceholders()
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
 
-	void setupClientIdControls()
-	void setupAutoLaunchToggle()
-	void setupAutoHideToggle()
-	void setupWindowControls()
-	void setupActivityTypeControls()
-	void setupConfigDetailsOverlay()
-	void setupConfigPage()
-	void setupStatusEnabledToggle()
-	void setupCustomStatusControls()
-	void setupSupportAndLogsButtons()
-	void setupPresenceControls()
-	void setupIntervalControl()
-	void setupStatusTutorialButtons()
-	void initUpdateOverlay()
-	void setupImportOverlay()
-	void setupGlobalDrop()
-	void setupStatusPage()
-	void setupCloudUpload()
-	void setupTutorials()
-	void setupRpcEnabledToggle()
-	void setupStatusEnabledBrowserToggle()
-	void renderStatusProfiles()
-	void setupStatusImportOverlay()
-	void setupStatusDetailsOverlay()
-	void setupStatusIntervalControl()
+document.addEventListener('DOMContentLoaded', () => {
+	void (async () => {
+		initTheme()
+		setupOverflowMasks()
+		window.electronAPI?.rendererReady?.()
+		await initLanguage()
+		updatePlaceholders()
+		setupWelcomeScreen()
+		setupSettingsTheme()
+		setupSettingsLanguage()
+		setupTimestampModal()
+		setupActivityDialog()
+		setupTutorials()
 
-	void setupPluginsPage()
-	void setupPluginsExternalButtons()
+		const toasts = setupToasts()
 
-	updateStatusStatus('CUSTOM_STATUS_DISABLED')
-	updateStatus('RPC_DISABLED')
+		setupClientIdControls()
+		setupAutoLaunchToggle()
+		setupAutoHideToggle()
+		setupWindowControls()
+		setupActivityTypeControls()
+		setupConfigDetailsOverlay()
+		setupConfigPage()
+		setupStatusEnabledToggle()
+		setupCustomStatusControls()
+		setupSupportAndLogsButtons()
+		setupPresenceControls()
+		setupIntervalControl()
+		setupTooltips()
+		setupStatusDotTooltip()
+		setupTabsDnd()
+		setupHelpMenu()
+		setupShortcutsModal()
+		setupRecentAppsModal()
+		setupViewsNavigation()
+		setupSidebarToggle()
+		setupAccountModal()
+		syncSidebarCollapsibleStates()
+		setupSidebarDnd()
+		initSidebarPeek()
+		initUpdateOverlay()
+		setupImportOverlay()
+		setupGlobalDrop()
+		setupStatusPage()
+		setupCloudUpload()
+		setupRpcEnabledToggle()
+		setupStatusEnabledBrowserToggle()
+		renderStatusProfiles()
+		setupStatusImportOverlay()
+		setupStatusDetailsOverlay()
+		setupStatusIntervalControl()
+		setupPluginsPage()
+		setupChangelogsPage()
+		syncChangelogUnreadDot()
 
-	if (window.electronAPI?.onRpcUpdate) {
-		window.electronAPI.onRpcUpdate(payload => {
-			updateInfo(payload)
-		})
-	}
+		updateStatusStatus('CUSTOM_STATUS_DISABLED')
+		updateStatus('RPC_DISABLED')
 
-	if (window.electronAPI?.onRpcStatus) {
-		window.electronAPI.onRpcStatus(status => {
-			updateStatus(status)
-		})
-	}
+		const api = window.electronAPI
 
-	if (window.electronAPI?.onStatusStatus) {
-		window.electronAPI.onStatusStatus(status => {
-			updateStatusStatus(status)
-		})
-	}
+		if (api?.onRpcUpdate) {
+			api.onRpcUpdate(payload => {
+				updateInfo(payload)
+			})
+		}
 
-	if (window.electronAPI?.onStatusPayload) {
-		window.electronAPI.onStatusPayload(payload => {
-			updateStatusText(payload)
-		})
-	}
+		if (api?.onRpcStatus) {
+			api.onRpcStatus(status => {
+				updateStatus(status)
+			})
+		}
 
-	if (window.electronAPI?.onImportConfigFromProtocol) {
-		window.electronAPI.onImportConfigFromProtocol(raw => {
-			try {
-				const payload = raw as { data: unknown; title?: string }
-				importJsonPayload(payload.data, payload.title)
-			} catch (err: any) {
-				console.error('Failed to import config from protocol', err?.message ?? err)
-			}
-		})
-	}
+		if (api?.onStatusStatus) {
+			api.onStatusStatus(status => {
+				updateStatusStatus(status)
+			})
+		}
 
-	if (window.electronAPI?.onImportStatusFromProtocol) {
-		window.electronAPI.onImportStatusFromProtocol(raw => {
-			try {
-				const payload = raw as { data: unknown; title?: string }
-				importJsonPayload(payload.data, payload.title)
-			} catch (err: any) {
-				console.error('Failed to import config from protocol', err?.message ?? err)
-			}
-		})
-	}
+		if (api?.onStatusPayload) {
+			api.onStatusPayload(payload => {
+				updateStatusText(payload)
+			})
+		}
 
-	if (window.electronAPI?.onInstallPluginFromUrl) {
-		window.electronAPI.onInstallPluginFromUrl(async ({ url }) => {
-			const { showPluginSavedToast } = setupToasts()
+		if (api?.onImportConfigFromProtocol) {
+			api.onImportConfigFromProtocol(raw => {
+				void (async () => {
+					try {
+						if (
+							!isRecord(raw) ||
+							raw.kind !== 'import-config' ||
+							typeof raw.configId !== 'string' ||
+							!raw.configId ||
+							typeof raw.title !== 'string' ||
+							!isRecord(raw.configData)
+						) {
+							throw new Error('Invalid config import payload.')
+						}
 
-			try {
-				const result = await window?.electronAPI?.pluginsInstallFromUrl?.(url)
+						await importJsonPayload(raw.configData, raw.title)
+					} catch (error) {
+						console.error('[protocol] Config import failed', {
+							message: error instanceof Error ? error.message : 'Unknown error',
+						})
 
-				if (result?.ok) {
-					showPluginSavedToast({
-						message: t('pluginInstallFromUrlSuccess', { url }),
+						toasts.showMessageToast({
+							message: i18n.t('ui.couldNotOpenConfigImport', {
+								defaultValue: 'Could not open this config for import.',
+							}),
+						})
+					}
+				})()
+			})
+		}
+
+		if (api?.onImportStatusFromProtocol) {
+			api.onImportStatusFromProtocol(raw => {
+				void (async () => {
+					try {
+						if (
+							!isRecord(raw) ||
+							raw.kind !== 'import-status' ||
+							typeof raw.configId !== 'string' ||
+							!raw.configId ||
+							typeof raw.title !== 'string' ||
+							!isRecord(raw.configData) ||
+							!Array.isArray(raw.configData.statusCycles)
+						) {
+							throw new Error('Invalid status import payload.')
+						}
+
+						await importJsonPayload(raw.configData, raw.title)
+					} catch (error) {
+						console.error('[protocol] Status import failed', {
+							message: error instanceof Error ? error.message : 'Unknown error',
+						})
+
+						toasts.showMessageToast({
+							message: i18n.t('ui.couldNotOpenStatusImport', {
+								defaultValue: 'Could not open this status for import.',
+							}),
+						})
+					}
+				})()
+			})
+		}
+
+		if (api?.onProtocolError) {
+			api.onProtocolError(({ code, message }) => {
+				console.warn('[protocol] Action rejected', { code })
+
+				toasts.showMessageToast({
+					message:
+						typeof message === 'string' && message.trim()
+							? message.slice(0, 500)
+							: i18n.t('ui.couldNotProcessLink', {
+									defaultValue: 'Could not process this link.',
+								}),
+				})
+			})
+		}
+
+		if (api?.onActivateView) {
+			api.onActivateView(payload => {
+				if (!payload || typeof payload.view !== 'string') {
+					return
+				}
+
+				const view = payload.view === 'config' ? 'configs-presence' : payload.view
+
+				const allowedViews = new Set([
+					'presence',
+					'status',
+					'logs',
+					'plugins',
+					'configs',
+					'configs-presence',
+					'configs-status',
+					'settings',
+					'changelogs',
+				])
+
+				if (!allowedViews.has(view)) return
+
+				setActiveView(view)
+			})
+		}
+
+		if (api?.onAuthFromUrl) {
+			console.info('[account] Auth listener registered')
+
+			api.onAuthFromUrl(user => {
+				console.info('[account] Verified profile received')
+
+				try {
+					acceptAccountProfile({
+						authorId: user.authorId,
+						authorName: user.authorName ?? '',
+						provider: user.provider ?? '',
+						avatar: user.avatar ?? '',
 					})
-				} else {
-					showPluginSavedToast({
-						message: t('pluginInstallFromUrlFailed', { url }),
+
+					console.info('[account] Profile saved', {
+						hasAuthorId: Boolean(localStorage.getItem('authorId')),
+					})
+				} catch {
+					console.error('[account] Could not save profile')
+
+					toasts.showMessageToast({
+						message: i18n.t('ui.couldNotSaveAccount', {
+							defaultValue: 'Could not save the connected account.',
+						}),
 					})
 				}
-			} catch (err: any) {
-				showPluginSavedToast({
-					message: t('pluginInstallFromUrlFailed', { url }),
-				})
+			})
+		} else {
+			console.error('[account] electronAPI.onAuthFromUrl is missing')
+		}
+
+		let stopped = false
+		let pollTimer: ReturnType<typeof setTimeout> | null = null
+
+		async function pollNowPlayingUi(): Promise<void> {
+			if (stopped) return
+
+			try {
+				await fetchNowPlaying()
+			} catch {
+				console.error('Failed to fetch now playing')
+			} finally {
+				if (!stopped) {
+					pollTimer = setTimeout(() => {
+						void pollNowPlayingUi()
+					}, 4000)
+				}
 			}
-		})
-	}
+		}
 
-	if (window.electronAPI?.onActivateView) {
-		window.electronAPI.onActivateView(payload => {
-			setActiveView(payload.view)
-		})
-	}
+		window.addEventListener(
+			'beforeunload',
+			() => {
+				stopped = true
 
-	if (window.electronAPI?.onAuthFromUrl) {
-		window.electronAPI.onAuthFromUrl(user => {
-			localStorage.setItem('authorId', user.authorId)
-			if (user.authorName) localStorage.setItem('authorName', user.authorName)
-			if (user.provider) localStorage.setItem('authorProvider', user.provider)
-			if (user.avatar) localStorage.setItem('authorAvatar', user.avatar)
+				if (pollTimer !== null) {
+					clearTimeout(pollTimer)
+					pollTimer = null
+				}
+			},
+			{ once: true }
+		)
 
-			const input = document.getElementById('config-author-input') as HTMLInputElement
-			if (input) input.value = user.authorId
+		void pollNowPlayingUi()
 
-			const label = document.getElementById('config-author-label')
-			if (label) label.textContent = user.authorName || user.authorId
-		})
-	}
+		if (api?.onPluginToast) {
+			api.onPluginToast(({ message }) => {
+				if (typeof message !== 'string') return
 
-	async function pollNowPlayingUi() {
-		const info = await fetchNowPlaying()
-		setTimeout(pollNowPlayingUi, 4000)
-	}
+				toasts.showPluginSavedToast({
+					message,
+				})
+			})
+		}
 
-	void pollNowPlayingUi()
-
-	if (window.electronAPI?.onPluginToast) {
-		window.electronAPI.onPluginToast(({ message }: { message: string }) => {
-			const { showPluginSavedToast } = setupToasts()
-			showPluginSavedToast({ message: `plugin ${message} load` })
-		})
-	}
-
-	if (window.electronAPI?.onPluginsListUpdated) {
-		window.electronAPI.onPluginsListUpdated(plugins => {
-			document.dispatchEvent(new CustomEvent('plugins-reload', { detail: plugins }))
-		})
-	}
+		if (api?.onPluginsListUpdated) {
+			api.onPluginsListUpdated(plugins => {
+				document.dispatchEvent(
+					new CustomEvent('plugins-reload', {
+						detail: plugins,
+					})
+				)
+			})
+		}
+	})()
 })

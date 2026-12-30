@@ -1,4 +1,4 @@
-import { NowPlayingData } from 'src/types/types'
+import { NowPlayingData } from '../../../types/types'
 
 export async function fetchNowPlaying(): Promise<NowPlayingData | null> {
 	if (!window.electronAPI?.invoke) {

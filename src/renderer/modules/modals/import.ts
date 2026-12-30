@@ -1,8 +1,16 @@
 import { CustomStatusItem, FullState } from '../../../types/types'
 import { renderConfigs } from '../config-page/config-render'
+import { getConfigs, setConfigs } from '../config-page/config-storage'
 import { setupToasts } from '../config/toasts'
+import i18n from '../core/i18n'
+import { closeOverlay, isOverlayOpen } from '../shell/overlay-utils'
+import { setActiveView } from '../shell/views-nav'
 import { renderStatusProfiles } from '../status-page/status-render'
-import { addStatusProfileFromItems } from '../status-page/status-storage'
+import {
+	addStatusProfileFromItems,
+	getStatusProfiles,
+	setStatusProfiles,
+} from '../status-page/status-storage'
 
 function isStatusArray(data: unknown): data is CustomStatusItem[] {
 	return (
@@ -43,20 +51,43 @@ export function importJsonPayload(parsed: unknown, baseName?: string): void {
 	const { showConfigImportedToast } = setupToasts()
 
 	if (isStatusArray(parsed)) {
-		const name = baseName || 'Imported status'
-		addStatusProfileFromItems(name, parsed)
+		const name = baseName || i18n.t('ui.importedStatus', { defaultValue: 'Imported status' })
+		const createdAt = addStatusProfileFromItems(name, parsed)
 		renderStatusProfiles()
-		showConfigImportedToast()
+
+		showConfigImportedToast({
+			onUndo: () => {
+				const profiles = getStatusProfiles()
+				const target = profiles.findIndex(p => p.createdAt === createdAt)
+				if (target !== -1) {
+					profiles.splice(target, 1)
+					setStatusProfiles(profiles)
+					renderStatusProfiles()
+				}
+			},
+		})
+		setActiveView('configs-status')
 		return
 	}
 
 	if (isStatusObject(parsed)) {
-		const name = baseName || 'Imported status'
+		const name = baseName || i18n.t('ui.importedStatus', { defaultValue: 'Imported status' })
 		const obj = parsed as { statusCycles: CustomStatusItem[] }
-		const items = obj.statusCycles
-		addStatusProfileFromItems(name, items)
+		const createdAt = addStatusProfileFromItems(name, obj.statusCycles)
 		renderStatusProfiles()
-		showConfigImportedToast()
+
+		showConfigImportedToast({
+			onUndo: () => {
+				const profiles = getStatusProfiles()
+				const target = profiles.findIndex(p => p.createdAt === createdAt)
+				if (target !== -1) {
+					profiles.splice(target, 1)
+					setStatusProfiles(profiles)
+					renderStatusProfiles()
+				}
+			},
+		})
+		setActiveView('configs-status')
 		return
 	}
 
@@ -76,7 +107,7 @@ export function importJsonPayload(parsed: unknown, baseName?: string): void {
 			activityType: p.activityType,
 			nowMode: p.nowMode,
 			updateIntervalSec: p.updateIntervalSec,
-			statusCycles: Array.isArray((p as any).statusCycles) ? (p as any).statusCycles : [],
+			statusCycles: [],
 		}
 
 		const nameInput = document.getElementById('config-name-input')
@@ -84,14 +115,28 @@ export function importJsonPayload(parsed: unknown, baseName?: string): void {
 			baseName ||
 			(nameInput instanceof HTMLInputElement && nameInput.value.trim()
 				? nameInput.value.trim()
-				: 'Imported profile')
+				: i18n.t('ui.importedProfile', { defaultValue: 'Imported profile' }))
+
+		const createdAt = new Date().toISOString()
 
 		if (window.addConfigFromState) {
-			window.addConfigFromState(name, state)
+			window.addConfigFromState(name, state, createdAt)
 		}
 
 		renderConfigs()
-		showConfigImportedToast()
+
+		showConfigImportedToast({
+			onUndo: () => {
+				const configs = getConfigs()
+				const target = configs.findIndex(c => c.createdAt === createdAt)
+				if (target !== -1) {
+					configs.splice(target, 1)
+					setConfigs(configs)
+					renderConfigs()
+				}
+			},
+		})
+		setActiveView('configs-presence')
 		return
 	}
 }
@@ -101,13 +146,14 @@ export function importConfigFromFile(file: File): void {
 	reader.onload = ev => {
 		try {
 			const text = String(ev.target?.result || '')
-			const parsed = JSON.parse(text)
+			const parsed = JSON.parse(text) as unknown
 
 			const nameInput = document.getElementById('config-name-input')
 			const baseName =
 				nameInput instanceof HTMLInputElement && nameInput.value.trim()
 					? nameInput.value.trim()
-					: file.name.replace(/\.[^.]+$/, '') || 'Imported profile'
+					: file.name.replace(/\.[^.]+$/, '') ||
+						i18n.t('ui.importedProfile', { defaultValue: 'Imported profile' })
 
 			importJsonPayload(parsed, baseName)
 		} catch (err) {
@@ -118,38 +164,33 @@ export function importConfigFromFile(file: File): void {
 }
 
 export function setupImportOverlay(): void {
-	const importOverlay = document.getElementById('import-overlay') as HTMLInputElement | null
-	const importCloseBtn = document.getElementById('import-close-btn') as HTMLInputElement | null
-	const importFileInput = document.getElementById('import-file-input') as HTMLInputElement | null
+	const overlay = document.getElementById('import-overlay') as HTMLElement | null
+	const closeBtn = document.getElementById('import-close-btn') as HTMLButtonElement | null
+	const fileInput = document.getElementById('import-file-input') as HTMLInputElement | null
+	const backdrop = document.getElementById('import-backdrop') as HTMLElement | null
 
-	if (
-		!(importOverlay instanceof HTMLElement) ||
-		!(importCloseBtn instanceof HTMLButtonElement) ||
-		!(importFileInput instanceof HTMLInputElement)
-	) {
-		return
+	if (!overlay || !closeBtn || !fileInput) return
+
+	const close = (): void => {
+		closeOverlay(overlay, () => {
+			fileInput.value = ''
+		})
 	}
 
-	function closeImport(): void {
-		if (!importOverlay || !importFileInput) return
+	closeBtn.addEventListener('click', close)
+	backdrop?.addEventListener('click', close)
 
-		importOverlay.dataset.open = 'false'
-		importFileInput.value = ''
-	}
-
-	importCloseBtn.addEventListener('click', e => {
-		e.preventDefault()
-		closeImport()
+	document.addEventListener('keydown', (e: KeyboardEvent) => {
+		if (e.key === 'Escape' && isOverlayOpen(overlay)) {
+			e.preventDefault()
+			close()
+		}
 	})
 
-	importOverlay.addEventListener('click', e => {
-		if (e.target === importOverlay) closeImport()
-	})
-
-	importFileInput.addEventListener('change', () => {
-		const file = importFileInput.files && importFileInput.files[0]
+	fileInput.addEventListener('change', () => {
+		const file = fileInput.files?.[0]
 		if (!file) return
 		importConfigFromFile(file)
-		closeImport()
+		close()
 	})
 }

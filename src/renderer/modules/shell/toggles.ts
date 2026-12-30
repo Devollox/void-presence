@@ -33,18 +33,27 @@ function setupGenericToggle<K extends ToggleKey, A extends ToggleApi>(
 	}
 
 	toggle.dataset.on = saved ? 'true' : 'false'
+	toggle.setAttribute('aria-checked', String(saved))
 
 	toggle.addEventListener('click', () => {
 		const current = toggle.dataset.on === 'true'
 		const next = !current
-		toggle.dataset.on = next ? 'true' : 'false'
 		localStorage.setItem(cfg.storageKey, String(next))
+
+		document.querySelectorAll<HTMLElement>(`[data-storage-key="${cfg.storageKey}"]`).forEach(el => {
+			el.dataset.on = next ? 'true' : 'false'
+			el.setAttribute('aria-checked', String(next))
+		})
+		toggle.dataset.on = next ? 'true' : 'false'
+		toggle.setAttribute('aria-checked', String(next))
 
 		const api = window.electronAPI as any
 		if (api?.[cfg.apiMethod]) {
 			api[cfg.apiMethod](next)
 		}
 	})
+
+	toggle.dataset.storageKey = cfg.storageKey
 }
 
 export function setupAutoLaunchToggle(): void {
@@ -53,11 +62,32 @@ export function setupAutoLaunchToggle(): void {
 		storageKey: 'autoLaunch',
 		apiMethod: 'setAutoLaunch',
 	})
+	setupGenericToggle({
+		id: 'settings-auto-launch-toggle',
+		storageKey: 'autoLaunch',
+		apiMethod: 'setAutoLaunch',
+	})
 }
 
 export function setupAutoHideToggle(): void {
 	setupGenericToggle({
 		id: 'auto-hide-toggle',
+		storageKey: 'autoHide',
+		apiMethod: 'setAutoHide',
+	})
+	void window.electronAPI?.getAutoHide?.().then((val: unknown) => {
+		const enabled = !!val
+		localStorage.setItem('autoHide', String(enabled))
+		for (const id of ['auto-hide-toggle', 'settings-auto-hide-toggle']) {
+			const el = document.getElementById(id)
+			if (el) {
+				el.dataset.on = String(enabled)
+				el.setAttribute('aria-checked', String(enabled))
+			}
+		}
+	})
+	setupGenericToggle({
+		id: 'settings-auto-hide-toggle',
 		storageKey: 'autoHide',
 		apiMethod: 'setAutoHide',
 	})
@@ -147,22 +177,8 @@ export function setupCustomStatusControls() {
 export function setupSupportAndLogsButtons() {
 	const api = window.electronAPI
 
-	const btnSupportSite = document.getElementById('support-open-site')
-	const btnSupportDiscord = document.getElementById('support-open-discord')
 	const btnClearLogs = document.getElementById('logs-clear-btn')
 	const btnDownloadLogs = document.getElementById('logs-download-btn')
-
-	if (btnSupportSite && api?.openSupportSite) {
-		btnSupportSite.addEventListener('click', () => {
-			api.openSupportSite?.()
-		})
-	}
-
-	if (btnSupportDiscord && api?.openSupportDiscord) {
-		btnSupportDiscord.addEventListener('click', () => {
-			api.openSupportDiscord?.()
-		})
-	}
 
 	if (btnClearLogs && api?.clearLogs) {
 		btnClearLogs.addEventListener('click', () => {
@@ -173,25 +189,6 @@ export function setupSupportAndLogsButtons() {
 	if (btnDownloadLogs && api?.downloadLogs) {
 		btnDownloadLogs.addEventListener('click', () => {
 			api.downloadLogs?.()
-		})
-	}
-}
-
-export function setupPluginsExternalButtons() {
-	const api = window.electronAPI
-
-	const btnBrowse = document.getElementById('plugins-open-site')
-	const btnAdd = document.getElementById('plugins-add-yours')
-
-	if (btnBrowse) {
-		btnBrowse.addEventListener('click', () => {
-			api?.openExternal?.('https://voidpresence.com/plugins')
-		})
-	}
-
-	if (btnAdd) {
-		btnAdd.addEventListener('click', () => {
-			api?.openExternal?.('https://github.com/Devollox/void-web/tree/main/plugins')
 		})
 	}
 }

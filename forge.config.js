@@ -8,7 +8,7 @@ const { MakerDeb } = require('@electron-forge/maker-deb')
 const { MakerRpm } = require('@electron-forge/maker-rpm')
 const { VitePlugin } = require('@electron-forge/plugin-vite')
 
-const ICON_BASE = './public/favicons/Group'
+const ICON_BASE = './public/favicons/favicon'
 
 const MAC_ENTITLEMENTS = path.join(__dirname, 'entitlements.mac.plist')
 
@@ -140,13 +140,13 @@ module.exports = {
 				build: {
 					win: {
 						target: ['nsis'],
-						icon: './public/favicons/Group.ico',
+						icon: './public/favicons/favicion.ico',
 						publish: [],
 					},
 					nsis: {
-						installerIcon: './public/favicons/Group.ico',
-						uninstallerIcon: './public/favicons/Group.ico',
-						installerHeaderIcon: './public/favicons/Group.ico',
+						installerIcon: './public/favicons/favicon.ico',
+						uninstallerIcon: './public/favicons/favicon.ico',
+						installerHeaderIcon: './public/favicons/favicon.ico',
 						oneClick: true,
 						perMachine: false,
 					},

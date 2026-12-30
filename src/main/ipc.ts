@@ -17,12 +17,10 @@ import startCustomStatusWorker, { stopCustomStatusWorker } from '../discord/modu
 import { defaultPlugin } from '../plugins/builtin/default-plugin'
 import { hardwarePlugin } from '../plugins/builtin/hardware-plugin'
 import { smtcPlugin } from '../plugins/builtin/smtc-plugin'
+import { consumePendingInstall, installPluginFromUrl } from '../plugins/plugin-installer'
 import {
 	getActivePluginId,
 	getPluginInfoList,
-	hotLoadPlugin,
-	markPluginInstallDone,
-	markPluginInstalling,
 	notifyConfigChanged,
 	registerPlugin,
 	setPluginEnabled,
@@ -33,6 +31,7 @@ import {
 import {
 	ActivityType,
 	BarStyle,
+	Language,
 	NowMode,
 	PartyConfig,
 	RpcPayload,
@@ -59,8 +58,10 @@ import {
 	writeSettings,
 	writeStatusCyclesConfig,
 } from './config'
+import { openDesktopLogin } from './desktop-auth'
 import { sendLog, sendStatus, sendStatusCustom, sendStatusCustomPayload } from './logging'
-import { t } from './translations'
+import { setMainLanguage, t } from './translations'
+import { updateTrayMenu } from './tray'
 import { downloadFile, getInstallDir, isPortable } from './updates'
 
 let autoHideOnStart = false
@@ -124,7 +125,12 @@ export async function initIpc() {
 	}
 
 	void startAllPlugins().catch((e: any) => {
-		sendLog(t('startAllPluginsError', { error: e?.message ?? String(e) }), 'error')
+		sendLog(
+			t('pluginMgr.startAllError', { error: e?.message ?? String(e) }),
+			'error',
+			'pluginMgr.startAllError',
+			{ error: e?.message ?? String(e) }
+		)
 	})
 	startPluginsWatcher()
 
@@ -188,16 +194,20 @@ export async function initIpc() {
 					return { ok: true }
 				} catch (err: any) {
 					sendLog(
-						t('pluginRemoveFolderFailed', { id: pluginId, error: err?.message ?? String(err) }),
-						'error'
+						t('pluginMgr.removeFolderFailed', { id: pluginId, error: err?.message ?? String(err) }),
+						'error',
+						'pluginMgr.removeFolderFailed',
+						{ id: pluginId, error: err?.message ?? String(err) }
 					)
 					return { ok: false, error: err?.message }
 				}
 			}
 
 			sendLog(
-				t('pluginRemoveFileFailed', { id: pluginId, error: e?.message ?? String(e) }),
-				'error'
+				t('pluginMgr.removeFileFailed', { id: pluginId, error: e?.message ?? String(e) }),
+				'error',
+				'pluginMgr.removeFileFailed',
+				{ id: pluginId, error: e?.message ?? String(e) }
 			)
 			return { ok: false, error: e?.message }
 		}
@@ -245,7 +255,9 @@ export async function initIpc() {
 
 			return true
 		} catch (error) {
-			sendLog(t('rpcRestartFailed', { error: String(error) }), 'error')
+			sendLog(t('rpc.restartFailed', { error: String(error) }), 'error', 'rpc.restartFailed', {
+				error: String(error),
+			})
 			sendStatus('RPC_ERROR')
 			return false
 		}
@@ -333,10 +345,15 @@ export async function initIpc() {
 			const portable = isPortable()
 			const version = info.latestTag.replace(/^v/i, '')
 
-			sendLog(t('updateInstallRequested', { tag: info.latestTag }))
+			sendLog(
+				t('update.installRequested', { tag: info.latestTag }),
+				undefined,
+				'update.installRequested',
+				{ tag: info.latestTag }
+			)
 
 			if (!info.downloadUrl) {
-				sendLog(t('updateInstallFailedNoUrl'))
+				sendLog(t('update.installFailedNoUrl'), undefined, 'update.installFailedNoUrl')
 				return
 			}
 
@@ -349,43 +366,80 @@ export async function initIpc() {
 					const newExePath = path.join(installDir, exeName)
 
 					sendLog(
-						t('updateLaunchingPortableInstaller', {
+						t('update.launchingPortableInstaller', {
 							dir: installDir,
 							fileName: path.basename(filePath),
-						})
+						}),
+						undefined,
+						'update.launchingPortableInstaller',
+						{ dir: installDir, fileName: path.basename(filePath) }
 					)
 
 					const args = ['/S', `/D=${installDir}`]
 					const child = spawn(filePath, args)
 
 					child.on('close', code => {
-						sendLog(t('updateInstallerExited', { code: String(code ?? 'null') }))
+						sendLog(
+							t('update.installerExited', { code: String(code ?? 'null') }),
+							undefined,
+							'update.installerExited',
+							{ code: String(code ?? 'null') }
+						)
 						try {
 							const restarted = spawn(newExePath, [], { detached: true, stdio: 'ignore' })
 							restarted.unref()
-							sendLog(t('updateRestartedAfterPortable'))
+							sendLog(
+								t('update.restartedAfterPortable'),
+								undefined,
+								'update.restartedAfterPortable'
+							)
 						} catch (e: any) {
-							sendLog(t('updateFailedToRestart', { error: e?.message || String(e) }), 'error')
+							sendLog(
+								t('update.failedToRestart', { error: e?.message || String(e) }),
+								'error',
+								'update.failedToRestart',
+								{ error: e?.message || String(e) }
+							)
 						}
 						app.quit()
 					})
 
 					child.on('error', err => {
-						sendLog(t('updateInstallerSpawnError', { error: String(err) }), 'error')
+						sendLog(
+							t('updateInstallerSpawnError', { error: String(err) }),
+							'error',
+							'updateInstallerSpawnError',
+							{ error: String(err) }
+						)
 					})
 				} else {
-					sendLog(t('updateLaunchingInstaller', { fileName: path.basename(filePath) }))
+					sendLog(
+						t('update.launchingInstaller', { fileName: path.basename(filePath) }),
+						undefined,
+						'update.launchingInstaller',
+						{ fileName: path.basename(filePath) }
+					)
 					const child = spawn(filePath, [], { detached: true, stdio: 'ignore' })
 					child.unref()
 					app.quit()
 				}
 			} else if (process.platform === 'darwin') {
-				sendLog(t('updateLaunchingInstaller', { fileName: path.basename(filePath) }))
+				sendLog(
+					t('update.launchingInstaller', { fileName: path.basename(filePath) }),
+					undefined,
+					'update.launchingInstaller',
+					{ fileName: path.basename(filePath) }
+				)
 				const child = spawn('open', [filePath], { detached: true, stdio: 'ignore' })
 				child.unref()
 				app.quit()
 			} else {
-				sendLog(t('updateLaunchingInstaller', { fileName: path.basename(filePath) }))
+				sendLog(
+					t('update.launchingInstaller', { fileName: path.basename(filePath) }),
+					undefined,
+					'update.launchingInstaller',
+					{ fileName: path.basename(filePath) }
+				)
 
 				let child
 				try {
@@ -398,7 +452,12 @@ export async function initIpc() {
 				}
 
 				child.on('close', code => {
-					sendLog(t('updateInstallerExited', { code: String(code ?? 'null') }))
+					sendLog(
+						t('update.installerExited', { code: String(code ?? 'null') }),
+						undefined,
+						'update.installerExited',
+						{ code: String(code ?? 'null') }
+					)
 					try {
 						const exePath = app.getPath('exe')
 						const restarted = spawn(exePath, [], { detached: true, stdio: 'ignore' })
@@ -408,11 +467,21 @@ export async function initIpc() {
 				})
 
 				child.on('error', err => {
-					sendLog(t('updateInstallerSpawnError', { error: String(err) }), 'error')
+					sendLog(
+						t('updateInstallerSpawnError', { error: String(err) }),
+						'error',
+						'updateInstallerSpawnError',
+						{ error: String(err) }
+					)
 				})
 			}
 		} catch (e: any) {
-			sendLog(t('updateInstallFailed', { error: e?.message || String(e) }), 'error')
+			sendLog(
+				t('update.installFailed', { error: e?.message || String(e) }),
+				'error',
+				'update.installFailed',
+				{ error: e?.message || String(e) }
+			)
 			console.error('install-update error:', e)
 		}
 	})
@@ -426,7 +495,7 @@ export async function initIpc() {
 			return {
 				ok: false,
 				error: 'TooManyRequests',
-				message: t('cloudTooManyRequests'),
+				message: t('pluginMgr.tooManyRequests'),
 			}
 		}
 		lastPresenceUpload = now
@@ -449,7 +518,7 @@ export async function initIpc() {
 			return {
 				ok: false,
 				error: 'TooManyRequests',
-				message: t('cloudTooManyRequests'),
+				message: t('pluginMgr.tooManyRequests'),
 			}
 		}
 		lastStatusUpload = now
@@ -629,60 +698,6 @@ export async function initIpc() {
 		return true
 	})
 
-	ipcMain.handle('open-discord-author-id', async () => {
-		try {
-			await shell.openExternal('https://voidpresence.com/profile')
-		} catch (error) {
-			sendLog(t('failedToOpenBrowser', { error: String(error) }), 'error')
-		}
-	})
-
-	ipcMain.handle('open-discord-client-id', async () => {
-		try {
-			await shell.openExternal('https://discord.com/developers/applications')
-		} catch (error) {
-			sendLog(t('failedToOpenBrowser', { error: String(error) }), 'error')
-		}
-	})
-
-	ipcMain.handle('open-discord-token-id', async () => {
-		try {
-			await shell.openExternal('https://www.youtube.com/watch?v=GUqSNoJ28aU')
-		} catch (error) {
-			sendLog(t('failedToOpenBrowser', { error: String(error) }), 'error')
-		}
-	})
-
-	ipcMain.handle('open-discord-token-error-id', async () => {
-		try {
-			await shell.openExternal(
-				'https://www.reddit.com/r/discordapp/comments/sc61n3/comment/hu4fw5x/'
-			)
-		} catch (error) {
-			sendLog(t('failedToOpenBrowser', { error: String(error) }), 'error')
-		}
-	})
-
-	ipcMain.handle('support:open-site', async () => {
-		try {
-			await shell.openExternal('https://voidpresence.com/docs')
-			return true
-		} catch (error) {
-			sendLog(t('failedToOpenBrowser', { error: String(error) }), 'error')
-			return false
-		}
-	})
-
-	ipcMain.handle('support:open-discord', async () => {
-		try {
-			await shell.openExternal('https://discord.gg/9FEkxGPPmu')
-			return true
-		} catch (error) {
-			sendLog(t('failedToOpenBrowser', { error: String(error) }), 'error')
-			return false
-		}
-	})
-
 	ipcMain.handle('shell:open-external', async (_event, url: string) => {
 		try {
 			const parsed = new URL(url)
@@ -690,7 +705,12 @@ export async function initIpc() {
 			await shell.openExternal(url)
 			return true
 		} catch (error) {
-			sendLog(t('failedToOpenBrowser', { error: String(error) }), 'error')
+			sendLog(
+				t('app.failedToOpenBrowser', { error: String(error) }),
+				'error',
+				'app.failedToOpenBrowser',
+				{ error: String(error) }
+			)
 			return false
 		}
 	})
@@ -779,7 +799,9 @@ export async function initIpc() {
 			})
 		}, 2000)
 
-		sendLog(t('usedReadyClientId', { clientId: readyId }))
+		sendLog(t('ui.usedReadyClientId', { clientId: readyId }), undefined, 'ui.usedReadyClientId', {
+			clientId: readyId,
+		})
 		return true
 	})
 
@@ -805,7 +827,9 @@ export async function initIpc() {
 			})
 		}, 2000)
 
-		sendLog(t('usedRecentClientId', { clientId }))
+		sendLog(t('ui.usedRecentClientId', { clientId }), undefined, 'ui.usedRecentClientId', {
+			clientId,
+		})
 		return true
 	})
 
@@ -835,17 +859,22 @@ export async function initIpc() {
 		return await getLanguage()
 	})
 
-	ipcMain.handle('set-language', async (_event, lang: string) => {
-		if (lang === 'ru' || lang === 'en' || lang === 'tr') {
+	ipcMain.handle('set-language', async (_event, lang: Language) => {
+		const supported: Language[] = ['en', 'ru', 'tr', 'zh', 'ja', 'de', 'fr', 'ko', 'pt', 'es']
+		if (supported.includes(lang)) {
 			await setLanguage(lang)
+			setMainLanguage(lang)
+			updateTrayMenu()
 
 			BrowserWindow.getAllWindows().forEach(win => {
 				if (!win.isDestroyed()) {
 					win.webContents.send('language-changed', lang)
 				}
 			})
+
 			return lang
 		}
+
 		return await getLanguage()
 	})
 
@@ -889,125 +918,24 @@ export async function initIpc() {
 		return true
 	})
 
-	ipcMain.handle('plugins:install-from-url', async (_event, pluginUrl: string, isZip = false) => {
+	ipcMain.handle('plugins:install-from-url', async (event, pluginUrl: string, isZip = false) => {
+		if (event.senderFrame !== event.sender.mainFrame) {
+			return { ok: false, error: 'Unauthorized' }
+		}
 		try {
-			const { promises: fsp } = await import('fs')
-			const https = await import('https')
-			const http = await import('http')
-
-			const pluginsDir = path.join(app.getPath('userData'), 'plugins')
-			await fsp.mkdir(pluginsDir, { recursive: true })
-
-			const downloadToBuffer = (url: string): Promise<Buffer> =>
-				new Promise((resolve, reject) => {
-					const proto = url.startsWith('https') ? https : http
-					const chunks: Buffer[] = []
-					const req = proto.get(url, { headers: { 'User-Agent': 'void-presence' } }, (res: any) => {
-						if (res.statusCode === 301 || res.statusCode === 302) {
-							downloadToBuffer(res.headers.location).then(resolve).catch(reject)
-							return
-						}
-						if (res.statusCode !== 200) {
-							reject(new Error(`HTTP ${res.statusCode} for ${url}`))
-							return
-						}
-						res.on('data', (c: Buffer) => chunks.push(c))
-						res.on('end', () => resolve(Buffer.concat(chunks)))
-					})
-					req.on('error', reject)
-				})
-
-			const ghTreeMatch = pluginUrl.match(
-				/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/tree\/([^/]+)\/(.+)$/
+			return await installPluginFromUrl(pluginUrl, isZip, (msg, level) =>
+				sendLog(msg, level as any)
 			)
-
-			if (isZip || ghTreeMatch) {
-				let apiUrl: string
-				let pluginId: string
-
-				if (ghTreeMatch) {
-					const [, owner, repo, branch, folderPath] = ghTreeMatch
-					pluginId = folderPath.split('/').pop() || 'plugin'
-					apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${folderPath}?ref=${branch}`
-				} else {
-					const urlObj = new URL(pluginUrl)
-					pluginId =
-						urlObj.pathname
-							.split('/')
-							.pop()
-							?.replace(/\.zip$/, '') || 'plugin'
-
-					const m = pluginUrl.match(
-						/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\/(.+?)\/[^/]+\.zip/
-					)
-					if (!m) throw new Error(`Cannot parse folder URL: ${pluginUrl}`)
-					const [, owner, repo, branch, folderPath] = m
-					apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${folderPath}/${pluginId}?ref=${branch}`
-				}
-
-				const destDir = path.join(pluginsDir, pluginId)
-				await fsp.mkdir(destDir, { recursive: true })
-
-				markPluginInstalling(pluginId)
-				sendLog(t('pluginInstallDownloadingFolder', { id: pluginId }), 'info')
-
-				async function downloadDir(apiDirUrl: string, localDir: string): Promise<void> {
-					const buf = await downloadToBuffer(apiDirUrl)
-					const items = JSON.parse(buf.toString('utf-8'))
-					if (!Array.isArray(items)) {
-						throw new Error(`Unexpected API response from ${apiDirUrl}`)
-					}
-
-					await fsp.mkdir(localDir, { recursive: true })
-
-					for (const item of items) {
-						const localPath = path.join(localDir, item.name)
-						if (item.type === 'dir') {
-							await downloadDir(item.url, localPath)
-						} else if (item.type === 'file' && item.download_url) {
-							const fileBuf = await downloadToBuffer(item.download_url)
-							await fsp.writeFile(localPath, fileBuf)
-							sendLog(t('pluginInstallFileProgress', { path: item.path }), 'info')
-						}
-					}
-				}
-
-				try {
-					await downloadDir(apiUrl, destDir)
-					await fsp.unlink(path.join(destDir, '.rebuilt')).catch(() => {})
-
-					sendLog(t('pluginInstallFolderDone', { dir: destDir }), 'success')
-
-					try {
-						await hotLoadPlugin(path.join(destDir, 'index.js'), pluginId, destDir)
-					} catch (e: any) {
-						sendLog(t('pluginInstallLoadFailed', { error: e?.message ?? String(e) }), 'warn')
-					}
-				} finally {
-					markPluginInstallDone(pluginId)
-				}
-
-				return { ok: true, path: destDir, folder: true }
-			}
-
-			const urlObj = new URL(pluginUrl)
-			const rawName = urlObj.pathname.split('/').pop() || 'plugin'
-			const fileName = rawName.endsWith('.js') ? rawName : `${rawName}.js`
-			const destPath = path.join(pluginsDir, fileName)
-
-			sendLog(t('pluginMgrDownloadingFromUrl', { url: pluginUrl }), 'info')
-			const buf = await downloadToBuffer(pluginUrl)
-			await fsp.writeFile(destPath, buf)
-
-			sendLog(t('pluginMgrSavedFile', { path: destPath }), 'success')
-
-			return { ok: true, path: destPath, folder: false }
 		} catch (e: any) {
-			sendLog(t('pluginMgrInstallFailedGeneric', { error: e?.message ?? String(e) }), 'error')
+			sendLog(
+				t('pluginMgr.installFailedGeneric', { error: e?.message ?? String(e) }),
+				'error',
+				'pluginMgr.installFailedGeneric',
+				{ error: e?.message ?? String(e) }
+			)
 			return { ok: false, error: e?.message ?? String(e) }
 		}
 	})
-
 	ipcMain.handle('custom-status:stop', async () => {
 		stopCustomStatusWorker()
 
@@ -1017,6 +945,62 @@ export async function initIpc() {
 		return true
 	})
 
+	ipcMain.handle('account:open-login', async event => {
+		const win = BrowserWindow.fromWebContents(event.sender)
+
+		if (!win || win.isDestroyed()) {
+			throw new Error('Account window is not available.')
+		}
+
+		if (event.senderFrame !== event.sender.mainFrame) {
+			throw new Error('Unauthorized account request.')
+		}
+
+		const profile = await openDesktopLogin()
+
+		if (!win.isDestroyed()) {
+			win.webContents.send('AUTH_FROM_URL', profile)
+		}
+
+		return profile
+	})
+
+	ipcMain.handle('plugins:install-confirmed', async (event, pluginId: string) => {
+		if (event.senderFrame !== event.sender.mainFrame) {
+			return { ok: false, error: 'Unauthorized' }
+		}
+		if (typeof pluginId !== 'string' || !pluginId) {
+			return { ok: false, error: 'Invalid plugin ID.' }
+		}
+
+		const entry = consumePendingInstall(pluginId)
+		if (!entry) {
+			return { ok: false, error: 'No pending install for this plugin ID.' }
+		}
+
+		console.info('[plugins] Confirmed install from pending store', { pluginId })
+
+		try {
+			return await installPluginFromUrl(entry.sourceUrl, entry.isFolder, (msg, level) =>
+				sendLog(msg, level as any)
+			)
+		} catch (e: any) {
+			sendLog(
+				t('pluginMgr.installFailedGeneric', { error: e?.message ?? String(e) }),
+				'error',
+				'pluginMgr.installFailedGeneric',
+				{ error: e?.message ?? String(e) }
+			)
+			return { ok: false, error: e?.message ?? String(e) }
+		}
+	})
+
+	ipcMain.handle('settings:set-theme', async (_event, theme: string) => {
+		if (theme !== 'light' && theme !== 'dark') return false
+		const current = await readSettings()
+		await writeSettings({ ...current, theme })
+		return true
+	})
 	const win = BrowserWindow.getAllWindows()[0]
 	if (win && !win.isDestroyed()) {
 		win.webContents.on('ipc-message', () => {})

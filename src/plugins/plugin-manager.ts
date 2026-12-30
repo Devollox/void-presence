@@ -48,7 +48,9 @@ function sendPluginsUpdate() {
 
 async function npmInstall(pluginDir: string): Promise<void> {
 	return new Promise((resolve, reject) => {
-		sendLog(t('pluginMgrInstallingDeps', { dir: pluginDir }), 'info')
+		sendLog(t('pluginMgr.installingDeps', { dir: pluginDir }), 'info', 'pluginMgr.installingDeps', {
+			dir: pluginDir,
+		})
 		switchToLogs()
 
 		const cmd =
@@ -74,10 +76,10 @@ async function npmInstall(pluginDir: string): Promise<void> {
 
 		child.on('close', code => {
 			if (code === 0) {
-				sendLog(t('pluginMgrDepsInstalled'), 'success')
+				sendLog(t('pluginMgr.depsInstalled'), 'success', 'pluginMgr.depsInstalled')
 				resolve()
 			} else {
-				reject(new Error(t('pluginMgrInstallFailed', { code: String(code) })))
+				reject(new Error(t('pluginMgr.installFailed', { code: String(code) })))
 			}
 		})
 
@@ -114,7 +116,9 @@ async function electronRebuild(pluginDir: string): Promise<void> {
 	const appRoot = path.join(__dirname, '..', '..')
 
 	return new Promise((resolve, reject) => {
-		sendLog(t('pluginMgrRebuildStart', { dir: pluginDir }), 'info')
+		sendLog(t('pluginMgr.rebuildStart', { dir: pluginDir }), 'info', 'pluginMgr.rebuildStart', {
+			dir: pluginDir,
+		})
 		switchToLogs()
 
 		const electronVersion = process.versions.electron
@@ -150,11 +154,11 @@ async function electronRebuild(pluginDir: string): Promise<void> {
 
 		child.on('close', async code => {
 			if (code === 0) {
-				sendLog(t('pluginMgrRebuildDone'), 'success')
+				sendLog(t('pluginMgr.rebuildDone'), 'success', 'pluginMgr.rebuildDone')
 				await fs.writeFile(markerPath, String(Date.now())).catch(() => {})
 				resolve()
 			} else {
-				reject(new Error(t('pluginMgrRebuildFailed', { code: String(code) })))
+				reject(new Error(t('pluginMgr.rebuildFailed', { code: String(code) })))
 			}
 		})
 
@@ -209,7 +213,12 @@ function makeContext(
 
 export function registerPlugin(plugin: VoidPlugin, pluginDir: string | null = null): void {
 	if (registry.find(p => p.id === plugin.id)) {
-		sendLog(t('pluginMgrAlreadyRegistered', { id: plugin.id }), 'warn')
+		sendLog(
+			t('pluginMgr.alreadyRegistered', { id: plugin.id }),
+			'warn',
+			'pluginMgr.alreadyRegistered',
+			{ id: plugin.id }
+		)
 		return
 	}
 	registry.push(plugin)
@@ -230,12 +239,22 @@ export function setPluginEnabled(id: string, enabled: boolean): void {
 
 	if (enabled) {
 		Promise.resolve(plugin.start(ctx)).catch(e => {
-			sendLog(t('pluginMgrStartError', { id, error: e?.message ?? e }), 'error')
+			sendLog(
+				t('pluginMgr.startError', { id, error: e?.message ?? e }),
+				'error',
+				'pluginMgr.startError',
+				{ id, error: e?.message ?? e }
+			)
 		})
 		attachUpdateCb(plugin)
 	} else {
 		Promise.resolve(plugin.stop()).catch(e => {
-			sendLog(t('pluginMgrStopError', { id, error: e?.message ?? e }), 'error')
+			sendLog(
+				t('pluginMgr.stopError', { id, error: e?.message ?? e }),
+				'error',
+				'pluginMgr.stopError',
+				{ id, error: e?.message ?? e }
+			)
 		})
 	}
 }
@@ -288,7 +307,12 @@ export async function startAll(): Promise<void> {
 				await plugin.start(makeContext(pluginDirMap.get(plugin.id) ?? null, plugin.id))
 				attachUpdateCb(plugin)
 			} catch (e: any) {
-				sendLog(t('pluginMgrStartError', { id: plugin.id, error: e?.message ?? e }), 'error')
+				sendLog(
+					t('pluginMgr.startError', { id: plugin.id, error: e?.message ?? e }),
+					'error',
+					'pluginMgr.startError',
+					{ id: plugin.id, error: e?.message ?? e }
+				)
 			}
 		}
 	}
@@ -300,7 +324,12 @@ export async function stopAll(): Promise<void> {
 			try {
 				await plugin.stop()
 			} catch (e: any) {
-				sendLog(t('pluginMgrStopError', { id: plugin.id, error: e?.message ?? e }), 'error')
+				sendLog(
+					t('pluginMgr.stopError', { id: plugin.id, error: e?.message ?? e }),
+					'error',
+					'pluginMgr.stopError',
+					{ id: plugin.id, error: e?.message ?? e }
+				)
 			}
 		}
 	}
@@ -398,7 +427,12 @@ async function loadExternalPlugins(): Promise<void> {
 	try {
 		entries = await fs.readdir(pluginsDir, { withFileTypes: true })
 	} catch (e: any) {
-		sendLog(t('pluginMgrCannotReadDir', { error: e?.message ?? e }), 'warn')
+		sendLog(
+			t('pluginMgr.cannotReadDir', { error: e?.message ?? e }),
+			'warn',
+			'pluginMgr.cannotReadDir',
+			{ error: e?.message ?? e }
+		)
 		return
 	}
 
@@ -435,8 +469,10 @@ async function loadExternalPlugins(): Promise<void> {
 						await npmInstall(pluginDir)
 					} catch (e: any) {
 						sendLog(
-							t('pluginMgrInstallDepsFailed', { name: entry.name, error: e?.message ?? e }),
-							'error'
+							t('pluginMgr.installDepsFailed', { name: entry.name, error: e?.message ?? e }),
+							'error',
+							'pluginMgr.installDepsFailed',
+							{ name: entry.name, error: e?.message ?? e }
 						)
 						continue
 					}
@@ -446,7 +482,12 @@ async function loadExternalPlugins(): Promise<void> {
 					try {
 						await electronRebuild(pluginDir)
 					} catch (e: any) {
-						sendLog(t('pluginMgrRebuildWarn', { name: entry.name, error: e?.message ?? e }), 'warn')
+						sendLog(
+							t('pluginMgr.rebuildWarn', { name: entry.name, error: e?.message ?? e }),
+							'warn',
+							'pluginMgr.rebuildWarn',
+							{ name: entry.name, error: e?.message ?? e }
+						)
 					}
 				}
 			}
@@ -457,20 +498,40 @@ async function loadExternalPlugins(): Promise<void> {
 			const plugin: VoidPlugin = mod.default ?? mod
 
 			if (!plugin || typeof plugin.id !== 'string' || typeof plugin.getPayload !== 'function') {
-				sendLog(t('pluginMgrInvalidPlugin', { path: pluginPath }), 'warn')
+				sendLog(
+					t('pluginMgr.invalidPlugin', { path: pluginPath }),
+					'warn',
+					'pluginMgr.invalidPlugin',
+					{ path: pluginPath }
+				)
 				continue
 			}
 
 			if (registry.find(p => p.builtin && p.id === plugin.id)) {
-				sendLog(t('pluginMgrConflictsBuiltin', { id: plugin.id }), 'warn')
+				sendLog(
+					t('pluginMgr.conflictsBuiltin', { id: plugin.id }),
+					'warn',
+					'pluginMgr.conflictsBuiltin',
+					{ id: plugin.id }
+				)
 				continue
 			}
 
 			plugin.builtin = false
 			registerPlugin(plugin, pluginDir)
-			sendLog(t('pluginMgrLoaded', { id: plugin.id, path: pluginPath }), 'info')
+			sendLog(
+				t('pluginMgr.loaded', { id: plugin.id, path: pluginPath }),
+				'info',
+				'pluginMgr.loaded',
+				{ id: plugin.id, path: pluginPath }
+			)
 		} catch (e: any) {
-			sendLog(t('pluginMgrLoadFailed', { path: pluginPath, error: e?.message ?? e }), 'error')
+			sendLog(
+				t('pluginMgr.loadFailed', { path: pluginPath, error: e?.message ?? e }),
+				'error',
+				'pluginMgr.loadFailed',
+				{ path: pluginPath, error: e?.message ?? e }
+			)
 		}
 	}
 }
@@ -484,7 +545,12 @@ async function unloadPlugin(pluginId: string): Promise<void> {
 		try {
 			await p.stop()
 		} catch (e: any) {
-			sendLog(t('pluginMgrRemoveFileFailed', { id: pluginId, error: e?.message ?? e }), 'error')
+			sendLog(
+				t('pluginMgr.removeFileFailed', { id: pluginId, error: e?.message ?? e }),
+				'error',
+				'pluginMgr.removeFileFailed',
+				{ id: pluginId, error: e?.message ?? e }
+			)
 		}
 		registry.splice(idx, 1)
 		enabledState.delete(pluginId)
@@ -514,7 +580,12 @@ export async function hotLoadPlugin(
 		}
 		if (hasPkg) {
 			await electronRebuild(pluginDir).catch((e: any) => {
-				sendLog(t('pluginMgrRebuildWarnHot', { id: pluginId, error: e?.message ?? e }), 'warn')
+				sendLog(
+					t('pluginMgr.rebuildWarnHot', { id: pluginId, error: e?.message ?? e }),
+					'warn',
+					'pluginMgr.rebuildWarnHot',
+					{ id: pluginId, error: e?.message ?? e }
+				)
 			})
 		}
 	}
@@ -525,18 +596,30 @@ export async function hotLoadPlugin(
 	const plugin: VoidPlugin = mod.default ?? mod
 
 	if (!plugin || typeof plugin.id !== 'string' || typeof plugin.getPayload !== 'function') {
-		sendLog(t('pluginMgrInvalidPluginHot', { id: pluginId }), 'warn')
+		sendLog(
+			t('pluginMgr.invalidPluginHot', { id: pluginId }),
+			'warn',
+			'pluginMgr.invalidPluginHot',
+			{ id: pluginId }
+		)
 		return
 	}
 	if (registry.find(p => p.builtin && p.id === plugin.id)) {
-		sendLog(t('pluginMgrConflictsBuiltinHot', { id: plugin.id }), 'warn')
+		sendLog(
+			t('pluginMgr.conflictsBuiltinHot', { id: plugin.id }),
+			'warn',
+			'pluginMgr.conflictsBuiltinHot',
+			{ id: plugin.id }
+		)
 		return
 	}
 
 	plugin.builtin = false
 	registerPlugin(plugin, pluginDir)
-	sendLog(t('pluginMgrHotLoaded', { id: plugin.id }), 'success')
-	sendToast(t('pluginMgrHotLoadedToast', { name: plugin.nameKey || plugin.id }))
+	sendLog(t('pluginMgr.hotLoaded', { id: plugin.id }), 'success', 'pluginMgr.hotLoaded', {
+		id: plugin.id,
+	})
+	sendToast(t('pluginMgr.hotLoadedToast', { name: plugin.nameKey || plugin.id }))
 	sendPluginsUpdate()
 }
 
@@ -570,8 +653,10 @@ export function startPluginsWatcher(): void {
 
 					if (!fileExists) {
 						await unloadPlugin(pluginId)
-						sendLog(t('pluginMgrUnloaded', { id: pluginId }), 'info')
-						sendToast(t('pluginMgrRemovedToast', { id: pluginId }))
+						sendLog(t('pluginMgr.unloaded', { id: pluginId }), 'info', 'pluginMgr.unloaded', {
+							id: pluginId,
+						})
+						sendToast(t('pluginMgr.removedToast', { id: pluginId }))
 						sendPluginsUpdate()
 						return
 					}
@@ -581,8 +666,10 @@ export function startPluginsWatcher(): void {
 						await hotLoadPlugin(pluginPath, pluginId, null)
 					} catch (e: any) {
 						sendLog(
-							t('pluginMgrHotLoadFailed', { name: filename, error: e?.message ?? e }),
-							'error'
+							t('pluginMgr.hotLoadFailed', { name: filename, error: e?.message ?? e }),
+							'error',
+							'pluginMgr.hotLoadFailed',
+							{ name: filename, error: e?.message ?? e }
 						)
 					}
 					return
@@ -599,8 +686,10 @@ export function startPluginsWatcher(): void {
 
 				if (!dirExists) {
 					await unloadPlugin(pluginId)
-					sendLog(t('pluginMgrUnloaded', { id: pluginId }), 'info')
-					sendToast(t('pluginMgrRemovedToast', { id: pluginId }))
+					sendLog(t('pluginMgr.unloaded', { id: pluginId }), 'info', 'pluginMgr.unloaded', {
+						id: pluginId,
+					})
+					sendToast(t('pluginMgr.removedToast', { id: pluginId }))
 					sendPluginsUpdate()
 					return
 				}
@@ -610,8 +699,10 @@ export function startPluginsWatcher(): void {
 					await hotLoadPlugin(pluginPath, pluginId, pluginDir)
 				} catch (e: any) {
 					sendLog(
-						t('pluginMgrHotLoadFolderFailed', { name: filename, error: e?.message ?? e }),
-						'error'
+						t('pluginMgr.hotLoadFolderFailed', { name: filename, error: e?.message ?? e }),
+						'error',
+						'pluginMgr.hotLoadFolderFailed',
+						{ name: filename, error: e?.message ?? e }
 					)
 				}
 			}, 500)

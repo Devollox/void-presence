@@ -1,23 +1,23 @@
+import { t } from 'i18next'
 import { StoredStatusProfile } from '../../../types/types'
+import { closeOverlay, openOverlay } from '../shell/overlay-utils'
 
 export function openStatusDetails(profile: StoredStatusProfile): void {
 	const overlay = document.getElementById('status-details-overlay') as HTMLElement | null
 	const nameEl = document.getElementById('status-details-name') as HTMLElement | null
 	const listEl = document.getElementById('status-details-list') as HTMLElement | null
 
-	if (!overlay || !nameEl || !listEl) {
-		return
-	}
+	if (!overlay || !nameEl || !listEl) return
 
 	const items = Array.isArray(profile.items) ? profile.items : []
 
-	nameEl.textContent = profile.name || 'Unnamed status profile'
+	nameEl.textContent = profile.name || t('configCard.unnamedStatusProfile')
 	listEl.innerHTML = ''
 
 	if (!items.length) {
 		const empty = document.createElement('div')
-		empty.className = 'config-details-empty'
-		empty.textContent = 'No statuses saved'
+		empty.className = 'detail-overlay-empty'
+		empty.textContent = t('configCard.noStatusesSaved')
 		listEl.appendChild(empty)
 	} else {
 		items.forEach(it => {
@@ -29,11 +29,12 @@ export function openStatusDetails(profile: StoredStatusProfile): void {
 
 			const label = document.createElement('div')
 			label.className = 'config-details-item-label'
-			label.textContent = it.text || 'No text'
+			label.textContent = it.text || t('configCard.noText')
 
 			const sub = document.createElement('div')
 			sub.className = 'config-details-item-sub'
-			sub.textContent = typeof it.emoji === 'string' && it.emoji.trim() ? it.emoji : 'No emoji'
+			sub.textContent =
+				typeof it.emoji === 'string' && it.emoji.trim() ? it.emoji : t('configCard.noEmoji')
 
 			main.appendChild(label)
 			main.appendChild(sub)
@@ -42,33 +43,23 @@ export function openStatusDetails(profile: StoredStatusProfile): void {
 		})
 	}
 
-	overlay.dataset.open = 'true'
+	openOverlay(overlay)
 }
 
 export function setupStatusDetailsOverlay(): void {
 	const overlay = document.getElementById('status-details-overlay') as HTMLElement | null
 	const closeBtn = document.getElementById('status-details-close') as HTMLButtonElement | null
+	const backdrop = document.getElementById('status-details-backdrop') as HTMLElement | null
+
 	if (!overlay || !closeBtn) return
 
-	function close(): void {
-		if (!overlay) return
+	const close = (): void => closeOverlay(overlay)
 
-		overlay.dataset.open = 'false'
-	}
+	closeBtn.addEventListener('click', close)
+	backdrop?.addEventListener('click', close)
 
-	closeBtn.addEventListener('click', e => {
-		e.preventDefault()
-		close()
-	})
-
-	overlay.addEventListener('click', e => {
-		if (e.target === overlay) {
-			close()
-		}
-	})
-
-	document.addEventListener('keydown', e => {
-		if (e.key === 'Escape' && overlay.dataset.open === 'true') {
+	document.addEventListener('keydown', (e: KeyboardEvent) => {
+		if (e.key === 'Escape' && !overlay.hidden) {
 			e.preventDefault()
 			close()
 		}

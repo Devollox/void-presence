@@ -1,77 +1,455 @@
 import { t } from 'i18next'
 import { LogEntry, RichPresencePayload } from '../../../types/types'
 
-const logsViewList = document.getElementById('logs-view-list') as HTMLElement | null
-const logsCounter = document.getElementById('logs-counter') as HTMLElement | null
+function getLogsViewList(): HTMLElement | null {
+	return document.getElementById('logs-view-list') as HTMLElement | null
+}
+
+function getLogsCounter(): HTMLElement | null {
+	return document.getElementById('logs-counter') as HTMLElement | null
+}
+
+let currentPresenceRpcStatus = 'RPC_DISABLED'
+let currentCustomStatus = 'CUSTOM_STATUS_DISABLED'
+
+function mapRpcStatusToTooltipState(status: string): 'active' | 'warn' | 'error' | 'idle' {
+	switch (status) {
+		case 'RPC_ACTIVE':
+			return 'active'
+		case 'RPC_CONNECTING':
+		case 'RPC_SEARCHING_DISCORD':
+		case 'RPC_RESTARTING':
+			return 'warn'
+		case 'RPC_DISCONNECTED':
+		case 'RPC_NO_CLIENT_ID':
+			return 'error'
+		default:
+			return 'idle'
+	}
+}
+
+function mapCustomStatusToTooltipState(status: string): 'active' | 'warn' | 'error' | 'idle' {
+	switch (status) {
+		case 'CUSTOM_STATUS_READY':
+			return 'active'
+		case 'CUSTOM_STATUS_RESTART':
+		case 'CUSTOM_STATUS_CONNECTING':
+		case 'CUSTOM_STATUS_SEARCHING_DISCORD':
+			return 'warn'
+		default:
+			return 'idle'
+	}
+}
+
+function getPresenceTooltipText(status: string): string {
+	switch (status) {
+		case 'RPC_ACTIVE':
+			return t('presenceState.presenceIsBroadcasting')
+		case 'RPC_CONNECTING':
+			return t('presenceState.attachingRichPresence')
+		case 'RPC_SEARCHING_DISCORD':
+			return t('presenceState.lookingForDiscordProcess')
+		case 'RPC_RESTARTING':
+			return t('presenceState.customStatusRestarting')
+		case 'RPC_DISCONNECTED':
+			return t('presenceState.lostConnectionToDiscord')
+		case 'RPC_NO_CLIENT_ID':
+			return t('presenceState.noClientId')
+		case 'RPC_DISABLED':
+			return t('presenceState.waitingToStart')
+		default:
+			return t('statusDotTooltip.statusUnknown')
+	}
+}
+
+function getCustomStatusTooltipText(status: string): string {
+	switch (status) {
+		case 'CUSTOM_STATUS_READY':
+			return t('customStatus.ready')
+		case 'CUSTOM_STATUS_CONNECTING':
+			return t('presenceState.updatingDiscordStatus')
+		case 'CUSTOM_STATUS_RESTART':
+			return t('presenceState.customStatusRestarting')
+		case 'CUSTOM_STATUS_SEARCHING_DISCORD':
+			return t('presenceState.lookingForDiscordProcess')
+		case 'CUSTOM_STATUS_DISABLED':
+			return t('presenceState.waitingToStart')
+		default:
+			return t('statusDotTooltip.statusUnknown')
+	}
+}
+
+function updateStatusDotTooltipRows(): void {
+	const presenceDot = document.getElementById('sdt-presence-dot')
+	const presenceText = document.getElementById('sdt-presence-text')
+	const customDot = document.getElementById('sdt-custom-dot')
+	const customText = document.getElementById('sdt-custom-text')
+
+	if (presenceDot) presenceDot.dataset.state = mapRpcStatusToTooltipState(currentPresenceRpcStatus)
+	if (presenceText) presenceText.textContent = getPresenceTooltipText(currentPresenceRpcStatus)
+
+	if (customDot) customDot.dataset.state = mapCustomStatusToTooltipState(currentCustomStatus)
+	if (customText) customText.textContent = getCustomStatusTooltipText(currentCustomStatus)
+
+	const btn = document.querySelector<HTMLElement>('.nav-status-indicator-btn')
+	if (btn) {
+		const presLabel = t('statusDotTooltip.presenceLabel')
+		const custLabel = t('statusDotTooltip.customLabel')
+		const pText = getPresenceTooltipText(currentPresenceRpcStatus)
+		const cText = getCustomStatusTooltipText(currentCustomStatus)
+		btn.setAttribute('aria-label', `${presLabel}: ${pText}. ${custLabel}: ${cText}`)
+	}
+}
+
+export function setupStatusDotTooltip(): void {
+	const tooltipEl = document.getElementById('status-dot-tooltip') as HTMLElement | null
+	const btn = document.querySelector<HTMLElement>('.nav-status-indicator-btn')
+
+	if (!tooltipEl || !btn) return
+
+	let hideTimer: number | null = null
+	let hoverVisible = false
+	let focusVisible = false
+
+	const isMouseDevice = (): boolean =>
+		window.matchMedia('(any-hover: hover) and (any-pointer: fine)').matches
+
+	const positionTooltip = (): void => {
+		const btnRect = btn.getBoundingClientRect()
+		const tipRect = tooltipEl.getBoundingClientRect()
+		const gap = 8
+		const padding = 8
+
+		let top = btnRect.bottom + gap
+		let left = btnRect.left + (btnRect.width - tipRect.width) / 2
+
+		if (top + tipRect.height > window.innerHeight - padding) {
+			top = btnRect.top - tipRect.height - gap
+		}
+
+		left = Math.max(padding, Math.min(left, window.innerWidth - tipRect.width - padding))
+
+		tooltipEl.style.top = `${Math.round(top)}px`
+		tooltipEl.style.left = `${Math.round(left)}px`
+	}
+
+	const showTooltip = (): void => {
+		if (hideTimer !== null) {
+			window.clearTimeout(hideTimer)
+			hideTimer = null
+		}
+		updateStatusDotTooltipRows()
+		tooltipEl.setAttribute('data-visible', 'true')
+		tooltipEl.removeAttribute('aria-hidden')
+		requestAnimationFrame(positionTooltip)
+	}
+
+	const hideTooltip = (): void => {
+		hoverVisible = false
+		focusVisible = false
+		if (hideTimer !== null) window.clearTimeout(hideTimer)
+		hideTimer = window.setTimeout(() => {
+			tooltipEl.removeAttribute('data-visible')
+			tooltipEl.setAttribute('aria-hidden', 'true')
+		}, 120)
+	}
+
+	const refreshVisibility = (): void => {
+		if (hoverVisible || focusVisible) {
+			showTooltip()
+		} else {
+			hideTooltip()
+		}
+	}
+
+	btn.addEventListener('mouseenter', () => {
+		if (!isMouseDevice()) return
+		hoverVisible = true
+		refreshVisibility()
+	})
+
+	btn.addEventListener('mouseleave', () => {
+		hoverVisible = false
+		refreshVisibility()
+	})
+
+	tooltipEl.addEventListener('mouseenter', () => {
+		if (!isMouseDevice()) return
+		if (hideTimer !== null) {
+			window.clearTimeout(hideTimer)
+			hideTimer = null
+		}
+	})
+
+	tooltipEl.addEventListener('mouseleave', () => {
+		if (!isMouseDevice()) return
+		hoverVisible = false
+		refreshVisibility()
+	})
+
+	btn.addEventListener('focus', () => {
+		focusVisible = true
+		refreshVisibility()
+	})
+
+	btn.addEventListener('blur', () => {
+		focusVisible = false
+		refreshVisibility()
+	})
+
+	document.addEventListener('keydown', (e: KeyboardEvent) => {
+		if (e.key === 'Escape' && (hoverVisible || focusVisible)) {
+			hoverVisible = false
+			focusVisible = false
+			refreshVisibility()
+		}
+	})
+
+	updateStatusDotTooltipRows()
+
+	document.addEventListener('language-changed', () => {
+		updateStatusDotTooltipRows()
+		updateLogsCounter()
+
+		if (getLogsViewList()) {
+			getLogsViewList()!
+				.querySelectorAll<HTMLElement>('.log-item')
+				.forEach(item => {
+					const rawType = item.dataset.logType
+					const time = item.dataset.logTime
+					const i18nKey = item.dataset.logI18nKey
+					const i18nArgsRaw = item.dataset.logI18nArgs
+					const rawText = item.dataset.logRawText
+
+					const meta = item.querySelector<HTMLElement>('.log-item-meta')
+					const msg = item.querySelector<HTMLElement>('.log-item-message')
+					if (!meta || !time) return
+
+					const type = rawType === 'null' ? null : (rawType as LogBadgeType)
+					meta.textContent = `${getLogLevelText(type)} · ${time}`
+
+					if (msg && i18nKey) {
+						const args = i18nArgsRaw ? (JSON.parse(i18nArgsRaw) as Record<string, string>) : {}
+						renderLogMessage(msg, t(i18nKey, args))
+					} else if (msg && rawText) {
+						renderLogMessage(msg, rawText)
+					}
+				})
+		}
+	})
+}
+
 const maxLogs = 120
+
+type LogBadgeType = 'error' | 'success' | 'warn' | null
+type ConnectionState = 'idle' | 'online' | 'syncing' | 'offline'
 
 let activityStartMs: number | null = null
 let uptimeTimer: number | null = null
 let lastErrorItem: HTMLElement | null = null
+let lastDownloadItem: HTMLElement | null = null
+let currentConnectionState: ConnectionState = 'offline'
 
 function getStatusTextMap(): Record<string, { title: string; second: string; value: string }> {
 	return {
 		IDLE: {
-			title: t('idle'),
-			second: t('waitingToStart'),
+			title: t('presenceState.idle'),
+			second: t('presenceState.waitingToStart'),
 			value: '–',
 		},
 		CONNECTING: {
-			title: t('idle'),
-			second: t('updatingDiscordStatus'),
+			title: t('presenceState.idle'),
+			second: t('presenceState.updatingDiscordStatus'),
 			value: '–',
 		},
 		RESTARTING: {
-			title: t('idle'),
-			second: t('customStatusRestarting'),
+			title: t('presenceState.idle'),
+			second: t('presenceState.customStatusRestarting'),
 			value: '–',
 		},
 		SEARCHING: {
-			title: t('idle'),
-			second: t('lookingForDiscordProcess'),
+			title: t('presenceState.idle'),
+			second: t('presenceState.lookingForDiscordProcess'),
 			value: '–',
 		},
 		DISABLED: {
-			title: t('idle'),
-			second: t('waitingToStart'),
+			title: t('presenceState.idle'),
+			second: t('presenceState.waitingToStart'),
 			value: '–',
 		},
 	}
 }
 
-export function clearLogsView(): void {
-	if (logsViewList) {
-		logsViewList.innerHTML = ''
-	}
-	if (logsCounter) {
-		logsCounter.textContent = '0' + t('entries')
+function containsTranslatedText(rawText: string, key: string): boolean {
+	const translated = t(key)
+
+	return translated !== key && translated.trim().length > 0 && rawText.includes(translated)
+}
+
+function isCustomStatusErrorMessage(rawText: string): boolean {
+	return [
+		'customStatus.rateLimitLog',
+		'customStatus.apiErrorLog',
+		'customStatus.applyErrorLog',
+	].some(key => containsTranslatedText(rawText, key))
+}
+
+function getLogBadgeType(rawText: string, level: string): LogBadgeType {
+	const normalizedLevel = level.trim().toLowerCase()
+
+	if (normalizedLevel === 'error') {
+		return 'error'
 	}
 
-	const navLogs = document.getElementById('nav-logs') as HTMLElement | null
-	if (navLogs) {
-		navLogs.classList.remove(
+	if (normalizedLevel === 'success') {
+		return 'success'
+	}
+
+	if (normalizedLevel === 'warn' || normalizedLevel === 'warning') {
+		return 'warn'
+	}
+
+	if (
+		isCustomStatusErrorMessage(rawText) ||
+		containsTranslatedText(rawText, 'lostConnectionToDiscord') ||
+		/\berror\b/i.test(rawText) ||
+		/fails because/i.test(rawText) ||
+		/\blost connection\b/i.test(rawText)
+	) {
+		return 'error'
+	}
+
+	return null
+}
+
+function getLogLevelText(type: LogBadgeType): string {
+	switch (type) {
+		case 'error':
+			return t('logLevel.error')
+		case 'success':
+			return t('logLevel.success')
+		case 'warn':
+			return t('logLevel.warn')
+		default:
+			return t('logLevel.info')
+	}
+}
+
+function getLogsBadgeTargets(): HTMLElement[] {
+	return Array.from(
+		document.querySelectorAll<HTMLElement>(
+			'.desktop-tab[data-page="logs"], .sidebar-item[data-page="logs"]'
+		)
+	)
+}
+
+function ensureLogsBadge(element: HTMLElement): void {
+	let wrap = element.querySelector<HTMLElement>('.sidebar-item-dot-wrap')
+
+	if (!wrap) {
+		wrap = document.createElement('span')
+		wrap.className = 'sidebar-item-dot-wrap'
+		wrap.setAttribute('aria-hidden', 'true')
+	}
+
+	if (wrap.parentElement !== element) {
+		element.appendChild(wrap)
+	}
+
+	if (!wrap.querySelector('.sidebar-item-dot')) {
+		const dot = document.createElement('span')
+		dot.className = 'sidebar-item-dot'
+		wrap.appendChild(dot)
+	}
+}
+
+function initializeLogsBadges(): void {
+	getLogsBadgeTargets().forEach(element => {
+		ensureLogsBadge(element)
+
+		element.classList.remove(
 			'sidebar-nav-item-error',
 			'sidebar-nav-item-success',
 			'sidebar-nav-item-warn'
 		)
+
+		if (currentConnectionState === 'online' || currentConnectionState === 'idle') {
+			delete element.dataset.badge
+			return
+		}
+
+		element.dataset.badge = currentConnectionState === 'syncing' ? 'warn' : 'error'
+	})
+}
+
+function ensureLogsBadgeElements(): void {
+	getLogsBadgeTargets().forEach(element => {
+		ensureLogsBadge(element)
+	})
+}
+
+function updateLogsCounter(): void {
+	const list = getLogsViewList()
+	const counter = getLogsCounter()
+	if (counter && list) {
+		counter.textContent = `${list.children.length} ${t('ui.entries')}`
 	}
 }
 
+function renderLogMessage(element: HTMLElement, rawText: string): void {
+	element.textContent = ''
+
+	rawText.split('\n').forEach(line => {
+		const lineElement = document.createElement('div')
+		lineElement.textContent = line
+		element.appendChild(lineElement)
+	})
+}
+
+function applyLogType(item: HTMLElement, type: LogBadgeType): void {
+	item.classList.remove('log-error', 'log-success', 'log-warn')
+
+	if (type) {
+		item.classList.add(`log-${type}`)
+	}
+
+	const dot = item.querySelector<HTMLElement>('.log-level-dot')
+
+	if (dot) {
+		dot.classList.remove('dot-error', 'dot-success', 'dot-warn')
+
+		if (type) {
+			dot.classList.add(`dot-${type}`)
+		}
+	}
+}
+
+export function clearLogsView(): void {
+	const list = getLogsViewList()
+	const counter = getLogsCounter()
+	if (list) list.innerHTML = ''
+	if (counter) counter.textContent = '0' + t('ui.entries')
+
+	lastErrorItem = null
+	lastDownloadItem = null
+}
+
 export function downloadLogsFromView(): void {
-	if (!logsViewList) return
+	if (!getLogsViewList()) return
 
 	const lines: string[] = []
+	const logsViewList = getLogsViewList()!
 
 	logsViewList.querySelectorAll('.log-item').forEach(item => {
-		const meta = item.querySelector('.log-item-meta') as HTMLElement | null
-		const msg = item.querySelector('.log-item-message') as HTMLElement | null
-
+		const meta = item.querySelector<HTMLElement>('.log-item-meta')
+		const msg = item.querySelector<HTMLElement>('.log-item-message')
 		const metaText = meta?.textContent?.trim() || ''
 		const msgLines: string[] = []
 
 		if (msg) {
-			msg.querySelectorAll('div').forEach(lineEl => {
-				const text = lineEl.textContent || ''
+			msg.querySelectorAll('div').forEach(lineElement => {
+				const text = lineElement.textContent || ''
+
 				if (text.trim().length > 0) {
 					msgLines.push(text)
 				}
@@ -80,25 +458,31 @@ export function downloadLogsFromView(): void {
 
 		const msgText = msgLines.join(' | ')
 		const full = metaText ? `${metaText} :: ${msgText}` : msgText
+
 		if (full.trim().length > 0) {
 			lines.push(full)
 		}
 	})
 
-	if (!lines.length) {
-		return
-	}
+	if (!lines.length) return
 
 	const blob = new Blob([lines.join('\n')], {
 		type: 'text/plain;charset=utf-8',
 	})
 
 	const url = URL.createObjectURL(blob)
-	const a = document.createElement('a')
-	a.href = url
-	a.download = 'void-presence-logs.txt'
-	a.click()
-	URL.revokeObjectURL(url)
+	const anchor = document.createElement('a')
+
+	anchor.href = url
+	anchor.download = 'void-presence-logs.txt'
+
+	document.body.appendChild(anchor)
+	anchor.click()
+	anchor.remove()
+
+	window.setTimeout(() => {
+		URL.revokeObjectURL(url)
+	}, 1000)
 }
 
 function updateExistingLogItem(
@@ -107,120 +491,113 @@ function updateExistingLogItem(
 	level: string,
 	time: string
 ): boolean {
-	if (!item) return false
+	if (!item || !getLogsViewList()?.contains(item)) {
+		return false
+	}
 
-	const msgEl = item.querySelector('.log-item-message') as HTMLElement | null
-	const metaEl = item.querySelector('.log-item-meta') as HTMLElement | null
+	const msgElement = item.querySelector<HTMLElement>('.log-item-message')
+	const metaElement = item.querySelector<HTMLElement>('.log-item-meta')
 
-	if (!msgEl || !metaEl) return false
+	if (!msgElement || !metaElement) {
+		return false
+	}
 
-	msgEl.textContent = ''
-	rawText.split('\n').forEach(line => {
-		const lineEl = document.createElement('div')
-		lineEl.textContent = line
-		msgEl.appendChild(lineEl)
-	})
+	const type = getLogBadgeType(rawText, level)
 
-	const isErrorText = /error/i.test(rawText) || /fails because/i.test(rawText)
-	const isError = level === 'error' || isErrorText
-	const isSuccess = level === 'success'
-	const isWarn = level === 'warn'
+	renderLogMessage(msgElement, rawText)
+	applyLogType(item, type)
 
-	const levelText = isError
-		? t('logLevelError')
-		: isSuccess
-			? t('logLevelSuccess')
-			: isWarn
-				? t('logLevelWarn')
-				: t('logLevelInfo')
-	metaEl.textContent = `${levelText} · ${time}`
+	metaElement.textContent = `${getLogLevelText(type)} · ${time}`
+
 	return true
 }
 
 export function appendLog(entry: LogEntry | string): void {
+	const logsViewList = getLogsViewList()
 	if (!logsViewList) return
 
+	ensureLogsBadgeElements()
+
+	const entryLevel =
+		typeof entry === 'string'
+			? 'info'
+			: ((entry.level || entry.type || 'info') as string).toLowerCase()
+	if (entryLevel === 'error' || entryLevel === 'warn') {
+		getLogsBadgeTargets().forEach(element => {
+			ensureLogsBadge(element)
+			if (!element.dataset.badge || element.dataset.badge !== 'error') {
+				element.dataset.badge = entryLevel === 'error' ? 'error' : 'warn'
+			}
+		})
+	}
+
 	const now = new Date()
-	const time =
-		String(now.getHours()).padStart(2, '0') +
-		':' +
-		String(now.getMinutes()).padStart(2, '0') +
-		':' +
-		String(now.getSeconds()).padStart(2, '0')
+	const time = [now.getHours(), now.getMinutes(), now.getSeconds()]
+		.map(value => String(value).padStart(2, '0'))
+		.join(':')
 
 	const obj = typeof entry === 'string' ? ({} as LogEntry) : entry
 	const level = (obj.level || obj.type || 'info').toLowerCase()
-	const rawText =
-		obj.message ||
-		obj.text ||
-		obj.error ||
-		(typeof entry === 'string' ? entry : JSON.stringify(entry))
+	const i18nKey = obj.i18nKey
+	const i18nArgs = obj.i18nArgs
 
-	const isDownloadProgress = rawText.startsWith(`${t('updateDownloadingLog')}`)
-	const isCustomStatusError =
-		rawText.includes(`${t('customStatus.rateLimitLog')}`) ||
-		rawText.includes(`${t('customStatus.apiErrorLog')}`) ||
-		rawText.includes(`${t('customStatus.applyErrorLog')}`)
+	const rawText = i18nKey
+		? t(i18nKey, i18nArgs ?? {})
+		: obj.message ||
+			obj.text ||
+			obj.error ||
+			(typeof entry === 'string' ? entry : JSON.stringify(entry))
+
+	const downloadText = t('update.downloadingLog')
+	const isDownloadProgress =
+		downloadText !== 'updateDownloadingLog' &&
+		downloadText.trim().length > 0 &&
+		rawText.startsWith(downloadText)
+
+	const isCustomStatusError = isCustomStatusErrorMessage(rawText)
 
 	if (isDownloadProgress) {
-		const first = logsViewList.firstChild as HTMLElement | null
-		if (updateExistingLogItem(first, rawText, level, time)) {
+		if (updateExistingLogItem(lastDownloadItem, rawText, level, time)) {
 			return
 		}
+
+		lastDownloadItem = null
+	} else {
+		lastDownloadItem = null
 	}
 
 	if (isCustomStatusError) {
 		if (updateExistingLogItem(lastErrorItem, rawText, level, time)) {
 			return
 		}
+
 		lastErrorItem = null
 	}
 
-	const isErrorText = /error/i.test(rawText) || /fails because/i.test(rawText)
-	const isError = level === 'error' || isErrorText
-	const isSuccess = level === 'success'
-	const isWarn = level === 'warn'
-
+	const type = getLogBadgeType(rawText, level)
 	const item = document.createElement('div')
-	item.className = 'log-item'
-	if (isError) {
-		item.classList.add('log-error')
-	} else if (isSuccess) {
-		item.classList.add('log-success')
-	} else if (isWarn) {
-		item.classList.add('log-warn')
-	}
-
 	const dot = document.createElement('span')
+	const body = document.createElement('div')
+	const msg = document.createElement('div')
+	const meta = document.createElement('div')
+
+	item.className = 'log-item'
 	dot.className = 'log-level-dot'
-	if (isError) {
-		dot.classList.add('dot-error')
-	} else if (isSuccess) {
-		dot.classList.add('dot-success')
-	} else if (isWarn) {
-		dot.classList.add('dot-warn')
+	msg.className = 'log-item-message'
+	meta.className = 'log-item-meta'
+
+	item.dataset.logType = type ?? 'null'
+	item.dataset.logTime = time
+	if (i18nKey) {
+		item.dataset.logI18nKey = i18nKey
+		if (i18nArgs) item.dataset.logI18nArgs = JSON.stringify(i18nArgs)
+	} else {
+		item.dataset.logRawText = rawText
 	}
 
-	const body = document.createElement('div')
+	renderLogMessage(msg, rawText)
 
-	const msg = document.createElement('div')
-	msg.className = 'log-item-message'
-	rawText.split('\n').forEach(line => {
-		const lineEl = document.createElement('div')
-		lineEl.textContent = line
-		msg.appendChild(lineEl)
-	})
-
-	const meta = document.createElement('div')
-	meta.className = 'log-item-meta'
-	const levelText = isError
-		? t('logLevelError')
-		: isSuccess
-			? t('logLevelSuccess')
-			: isWarn
-				? t('logLevelWarn')
-				: t('logLevelInfo')
-	meta.textContent = `${levelText} · ${time}`
+	meta.textContent = `${getLogLevelText(type)} · ${time}`
 
 	body.appendChild(msg)
 	body.appendChild(meta)
@@ -228,51 +605,35 @@ export function appendLog(entry: LogEntry | string): void {
 	item.appendChild(dot)
 	item.appendChild(body)
 
+	applyLogType(item, type)
+
 	if (isCustomStatusError) {
 		lastErrorItem = item
+	}
+
+	if (isDownloadProgress) {
+		lastDownloadItem = item
 	}
 
 	logsViewList.insertBefore(item, logsViewList.firstChild)
 
 	while (logsViewList.children.length > maxLogs) {
-		logsViewList.removeChild(logsViewList.lastChild as ChildNode)
-	}
+		const lastItem = logsViewList.lastElementChild
 
-	if (logsCounter) {
-		const count = logsViewList.children.length
-		logsCounter.textContent = count + t('entries')
-	}
+		if (!lastItem) break
 
-	const navLogs = document.getElementById('nav-logs') as HTMLElement | null
-	if (navLogs) {
-		const first = logsViewList.firstChild as HTMLElement | null
-		const firstIsError = first && first.classList.contains('log-error')
-		const firstIsSuccess = first && first.classList.contains('log-success')
-		const firstIsWarn = first && first.classList.contains('log-warn')
-
-		navLogs.classList.remove(
-			'sidebar-nav-item-error',
-			'sidebar-nav-item-success',
-			'sidebar-nav-item-warn'
-		)
-
-		let highlightClass: string | null = null
-
-		if (firstIsError) {
-			highlightClass = 'sidebar-nav-item-error'
-		} else if (firstIsSuccess) {
-			highlightClass = 'sidebar-nav-item-success'
-		} else if (firstIsWarn) {
-			highlightClass = 'sidebar-nav-item-warn'
+		if (lastItem === lastErrorItem) {
+			lastErrorItem = null
 		}
 
-		if (highlightClass) {
-			navLogs.classList.add(highlightClass)
-			setTimeout(() => {
-				navLogs.classList.remove(highlightClass as string)
-			}, 5000)
+		if (lastItem === lastDownloadItem) {
+			lastDownloadItem = null
 		}
+
+		lastItem.remove()
 	}
+
+	updateLogsCounter()
 }
 
 if (window.electronAPI?.onLogMessage) {
@@ -282,13 +643,13 @@ if (window.electronAPI?.onLogMessage) {
 }
 
 if (window.electronAPI?.onLogsDownload) {
-	window.electronAPI?.onLogsDownload?.(() => {
+	window.electronAPI.onLogsDownload(() => {
 		downloadLogsFromView()
 	})
 }
 
 if (window.electronAPI?.onLogsClear) {
-	window.electronAPI?.onLogsClear?.(() => {
+	window.electronAPI.onLogsClear(() => {
 		clearLogsView()
 	})
 }
@@ -296,86 +657,99 @@ if (window.electronAPI?.onLogsClear) {
 function mapStatusToText(status: string): { chip: string; sub: string } {
 	switch (status) {
 		case 'RPC_DISABLED':
-			return { chip: t('idle'), sub: t('waitingToStart') }
+			return { chip: t('presenceState.idle'), sub: t('presenceState.waitingToStart') }
 		case 'RPC_SEARCHING_DISCORD':
 			return {
-				chip: t('searchingDiscordProcess'),
-				sub: t('lookingForDiscordProcess'),
+				chip: t('presenceState.searching'),
+				sub: t('presenceState.lookingForDiscordProcess'),
 			}
 		case 'RPC_CONNECTING':
-			return { chip: t('connecting'), sub: t('attachingRichPresence') }
+			return { chip: t('presenceState.connecting'), sub: t('presenceState.attachingRichPresence') }
 		case 'RPC_ACTIVE':
-			return { chip: t('active'), sub: t('presenceIsBroadcasting') }
+			return { chip: t('presenceState.active'), sub: t('presenceState.presenceIsBroadcasting') }
 		case 'RPC_RESTARTING':
-			return { chip: t('restarting'), sub: t('customStatusRestarting') }
+			return { chip: t('presenceState.restarting'), sub: t('presenceState.customStatusRestarting') }
 		case 'RPC_DISCONNECTED':
-			return { chip: t('disconnected'), sub: t('lostConnectionToDiscord') }
+			return {
+				chip: t('presenceState.disconnected'),
+				sub: t('presenceState.lostConnectionToDiscord'),
+			}
 		case 'RPC_NO_CLIENT_ID':
-			return { chip: t('noClient'), sub: t('noClientId') }
+			return { chip: t('presenceState.noClient'), sub: t('presenceState.noClientId') }
 		default:
-			return { chip: t('unknown'), sub: status || '' }
+			return { chip: t('presenceState.unknown'), sub: status || '' }
 	}
 }
 
-function mapStatusCustomToText(status: string): { chip: string; sub: string } {
+function mapStatusCustomToText(status: string): {
+	chip: string
+	sub: string
+} {
 	switch (status) {
 		case 'CUSTOM_STATUS_DISABLED':
-			return { chip: t('idle'), sub: t('waitingToStart') }
+			return { chip: t('presenceState.idle'), sub: t('presenceState.waitingToStart') }
 		case 'CUSTOM_STATUS_CONNECTING':
-			return { chip: t('connecting'), sub: t('updatingDiscordStatus') }
+			return { chip: t('presenceState.connecting'), sub: t('presenceState.updatingDiscordStatus') }
 		case 'CUSTOM_STATUS_RESTART':
-			return { chip: t('restarting'), sub: t('customStatusRestarting') }
+			return { chip: t('presenceState.restarting'), sub: t('presenceState.customStatusRestarting') }
 		case 'CUSTOM_STATUS_READY':
-			return { chip: t('active'), sub: t('active') }
+			return { chip: t('presenceState.active'), sub: t('presenceState.active') }
 		case 'CUSTOM_STATUS_SEARCHING_DISCORD':
 			return {
-				chip: t('searchingDiscordProcess'),
-				sub: t('lookingForDiscordProcess'),
+				chip: t('presenceState.searching'),
+				sub: t('presenceState.lookingForDiscordProcess'),
 			}
 		default:
-			return { chip: t('unknown'), sub: status || '' }
+			return { chip: t('presenceState.unknown'), sub: status || '' }
 	}
 }
 
-function formatDuration(ms: number): string {
-	const totalSeconds = Math.floor(ms / 1000)
-	const hours = Math.floor(totalSeconds / 3600)
-	const minutes = Math.floor((totalSeconds % 3600) / 60)
-	const seconds = totalSeconds % 60
+export function updateTopStatusIndicator(status: string): void {
+	const indicator = document.getElementById('connection-status') as HTMLElement | null
 
-	const h = hours.toString().padStart(2, '0')
-	const m = minutes.toString().padStart(2, '0')
-	const s = seconds.toString().padStart(2, '0')
+	const { chip, sub } = mapStatusToText(status)
+	const tooltipText = sub || chip
 
-	return `${h}:${m}:${s}`
+	switch (status) {
+		case 'RPC_ACTIVE':
+			currentConnectionState = 'online'
+			break
+		case 'RPC_CONNECTING':
+		case 'RPC_SEARCHING_DISCORD':
+		case 'RPC_RESTARTING':
+			currentConnectionState = 'syncing'
+			break
+		case 'RPC_DISCONNECTED':
+		case 'RPC_NO_CLIENT_ID':
+			currentConnectionState = 'offline'
+			break
+		default:
+			currentConnectionState = 'idle'
+			break
+	}
+
+	if (indicator) {
+		indicator.dataset.status = currentConnectionState
+		indicator.setAttribute('aria-label', tooltipText)
+	}
+
+	currentPresenceRpcStatus = status
+	updateStatusDotTooltipRows()
+
+	initializeLogsBadges()
 }
 
-function startUptimeTimer() {
+function stopUptimeTimer(): void {
 	const infoUptime = document.getElementById('info-uptime') as HTMLElement | null
-	if (!infoUptime) return
 
-	if (uptimeTimer) {
+	if (uptimeTimer !== null) {
 		window.clearInterval(uptimeTimer)
 		uptimeTimer = null
 	}
 
-	uptimeTimer = window.setInterval(() => {
-		if (!activityStartMs) {
-			infoUptime.textContent = '–'
-			return
-		}
-		const diffMs = Date.now() - activityStartMs
-		infoUptime.textContent = formatDuration(diffMs)
-	}, 1000)
-}
-
-function stopUptimeTimer() {
-	const infoUptime = document.getElementById('info-uptime') as HTMLElement | null
-	if (uptimeTimer) {
-		window.clearInterval(uptimeTimer)
-		uptimeTimer = null
+	if (infoUptime) {
+		infoUptime.textContent = '–'
 	}
-	if (infoUptime) infoUptime.textContent = '–'
 }
 
 export function updateInfo(payload: RichPresencePayload | null): void {
@@ -385,66 +759,58 @@ export function updateInfo(payload: RichPresencePayload | null): void {
 	const infoObject = document.getElementById('info-object') as HTMLElement | null
 	const infoDetails = document.getElementById('info-details') as HTMLElement | null
 	const infoStatus = document.getElementById('info-status') as HTMLElement | null
-	const infoUptime = document.getElementById('info-uptime') as HTMLElement | null
 
-	if (!title || !sub || !infoButtons || !infoObject || !infoDetails || !infoStatus) {
+	if (!infoButtons || !infoObject || !infoDetails || !infoStatus) {
 		return
 	}
 
 	if (!payload) {
-		title.textContent = t('idle')
-		sub.textContent = t('waitingForDiscord')
+		if (title) title.textContent = t('presenceState.idle')
+		if (sub) sub.textContent = t('presenceState.waitingForDiscord')
 		infoButtons.textContent = '–'
 		infoObject.textContent = '–'
 		infoDetails.textContent = '–'
-		infoStatus.textContent = t('waitingToStart')
-		if (infoUptime) infoUptime.textContent = '–'
+		infoStatus.textContent = t('presenceState.waitingToStart')
+
 		activityStartMs = null
 		stopUptimeTimer()
+
 		return
 	}
 
-	title.textContent = payload.details || t('richPresence')
-	sub.textContent = payload.state || ''
+	if (title) title.textContent = payload.details || t('presenceState.richPresence')
+	if (sub) sub.textContent = payload.state || ''
 
 	const buttonsText =
 		payload.buttons && payload.buttons.length
-			? payload.buttons.map(b => b.label).join(' - ')
-			: t('none')
+			? payload.buttons.map(button => button.label).join(' - ')
+			: t('presenceState.none')
 
 	infoButtons.textContent = buttonsText
 	infoObject.textContent = payload.details || '–'
 	infoDetails.textContent = payload.state || '–'
-	infoStatus.textContent = t('active')
+	infoStatus.textContent = t('presenceState.active')
 
-	if (!activityStartMs) {
+	if (activityStartMs === null) {
 		activityStartMs = Date.now()
 	}
-	startUptimeTimer()
 }
 
 export function updateStatus(status: string): void {
-	const chip = document.querySelector('.status-chip span') as HTMLElement | null
-	const statusDot = document.querySelector('.status-dot') as HTMLElement | null
+	const chip = document.querySelector<HTMLElement>('.status-chip span')
 	const subLabel = document.getElementById('activity-sub') as HTMLElement | null
+
 	const mapped = mapStatusToText(status)
 
-	if (chip) chip.textContent = mapped.chip
-	if (subLabel) subLabel.textContent = mapped.sub
-
-	if (statusDot) {
-		if (status === 'RPC_ACTIVE') {
-			statusDot.style.background = 'radial-gradient(circle, #4ade80 0, #22c55e 50%, #000000 100%)'
-		} else if (status === 'RPC_DISCONNECTED') {
-			statusDot.style.background = 'radial-gradient(circle, #fb7185 0, #f97373 50%, #000000 100%)'
-		} else if (status === 'RPC_RESTARTING' || status === 'CONNECTING RPC') {
-			statusDot.style.background = 'radial-gradient(circle, #facc15 0, #eab308 50%, #000000 100%)'
-		} else if (status === 'RPC_NO_CLIENT_ID') {
-			statusDot.style.background = 'radial-gradient(circle, #f97316 0, #ea580c 50%, #000000 100%)'
-		} else {
-			statusDot.style.background = 'radial-gradient(circle, #ffffff 0, #ffffff 50%, #000000 100%)'
-		}
+	if (chip) {
+		chip.textContent = mapped.chip
 	}
+
+	if (subLabel) {
+		subLabel.textContent = mapped.sub
+	}
+
+	updateTopStatusIndicator(status)
 
 	if (status !== 'RPC_ACTIVE') {
 		activityStartMs = null
@@ -453,53 +819,61 @@ export function updateStatus(status: string): void {
 }
 
 export function updateStatusStatus(status: string): void {
-	const chip = document.querySelector('.status-chip-status span') as HTMLElement | null
-	const dot = document.querySelector('.status-dot-status') as HTMLElement | null
-	const textEl = document.getElementById('status-page-info-status') as HTMLElement | null
+	const chip = document.querySelector<HTMLElement>('.status-chip-status span')
+	const dot = document.querySelector<HTMLElement>('.status-dot-status')
+	const textElement = document.getElementById('status-page-info-status') as HTMLElement | null
+	const infoText = document.getElementById('status-page-info-text') as HTMLElement | null
+
 	const mapped = mapStatusCustomToText(status)
 
-	if (chip) chip.textContent = mapped.chip
-	if (textEl) textEl.textContent = mapped.sub
+	if (chip) {
+		chip.textContent = mapped.chip
+	}
+
+	if (textElement) {
+		textElement.textContent = mapped.sub
+	}
 
 	if (dot) {
 		if (status === 'CUSTOM_STATUS_READY') {
-			dot.style.background = 'radial-gradient(circle, #4ade80 0, #22c55e 50%, #000000 100%)'
-		} else if (status === 'CUSTOM_STATUS_DISABLED') {
-			dot.style.background = 'radial-gradient(circle, #ffffff 0, #ffffff 50%, #000000 100%)'
+			dot.dataset.state = 'active'
 		} else if (status === 'CUSTOM_STATUS_RESTART') {
-			dot.style.background = 'radial-gradient(circle, #facc15 0, #eab308 50%, #000000 100%)'
-		} else if (status === 'CUSTOM_STATUS_SEARCHING_DISCORD') {
-			dot.style.background = 'radial-gradient(circle, #ffffff 0, #ffffff 50%, #000000 100%)'
+			dot.dataset.state = 'warn'
 		} else {
-			dot.style.background = 'radial-gradient(circle, #ffffff 0, #ffffff 50%, #000000 100%)'
+			dot.dataset.state = 'idle'
 		}
 	}
+
+	if (status === 'CUSTOM_STATUS_DISABLED' && infoText) {
+		infoText.textContent = '–'
+	}
+
+	currentCustomStatus = status
+	updateStatusDotTooltipRows()
 }
 
 export function updateStatusText(text: string | null): void {
 	if (!text) return
 
-	const el = document.getElementById('status-page-info-text') as HTMLElement | null
-	const elTitleBlock = document.getElementById(
+	const element = document.getElementById('status-page-info-text') as HTMLElement | null
+	const titleBlock = document.getElementById(
 		'status-page-info-text-title-block'
 	) as HTMLElement | null
-	const elSecondBlock = document.getElementById(
+	const secondBlock = document.getElementById(
 		'status-page-info-text-second-block'
 	) as HTMLElement | null
 
-	if (!el || !elTitleBlock || !elSecondBlock) return
-
-	const value = text && text.length > 0 ? text : 'IDLE'
 	const mapped = getStatusTextMap()[text]
 
 	if (mapped) {
-		elTitleBlock.textContent = mapped.title
-		elSecondBlock.textContent = mapped.second
-		el.textContent = mapped.value
+		if (titleBlock) titleBlock.textContent = mapped.title
+		if (secondBlock) secondBlock.textContent = mapped.second
 		return
 	}
 
-	elTitleBlock.textContent = t('statusSettings')
-	elSecondBlock.textContent = value
-	el.textContent = value
+	if (titleBlock) titleBlock.textContent = t('ui.statusSettings')
+	if (secondBlock) secondBlock.textContent = text
+	if (element) element.textContent = text
 }
+
+updateTopStatusIndicator('RPC_DISABLED')

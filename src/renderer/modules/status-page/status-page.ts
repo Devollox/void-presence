@@ -1,4 +1,4 @@
-import { CustomStatusItem } from 'src/types/types'
+import { CustomStatusItem } from '../../../types/types'
 import { downloadJson } from '../config/live'
 import { setupToasts } from '../config/toasts'
 import { renderStatusProfiles } from './status-render'
@@ -51,4 +51,8 @@ export function setupStatusPage(): void {
 	})
 
 	renderStatusProfiles()
+
+	document.addEventListener('language-changed', () => {
+		renderStatusProfiles()
+	})
 }

@@ -205,6 +205,8 @@ export interface LogEntry {
 	message?: string
 	text?: string
 	error?: string
+	i18nKey?: string
+	i18nArgs?: Record<string, string>
 }
 
 export interface VoidPresenceCtx {
@@ -293,6 +295,7 @@ export interface Settings {
 	statusEnabledBrowser: boolean
 	lastUpdateNotified: string | null
 	lastUpdateNotifiedVersion: string | null
+	theme: AppTheme | null
 }
 
 export type NowPlayingInfo = {
@@ -375,6 +378,118 @@ export interface PluginInfo {
 	controls: PluginControl[]
 }
 
+export type AccountProfile = {
+	authorId: string
+	authorName?: string
+	provider?: string
+	avatar?: string
+}
+
+export type SidebarAccount = {
+	authorId: string | number
+	authorName?: string | null
+}
+
+export type Layout = Record<string, string[]>
+
+export type DragStateSidebar = {
+	pointerId: number
+	container: HTMLElement
+	item: HTMLElement
+	items: HTMLElement[]
+	rects: DOMRect[]
+	from: number
+	to: number
+	startY: number
+	scrollTop: number
+	gap: number
+	active: boolean
+	dropping: boolean
+}
+
+export type DragStateList = {
+	pointerId: number
+	row: HTMLElement
+	rows: HTMLElement[]
+	rects: DOMRect[]
+	from: number
+	to: number
+	startY: number
+	gap: number
+	active: boolean
+	dropping: boolean
+}
+
+export interface DragState {
+	pointerId: number
+	items: HTMLElement[]
+	rects: DOMRect[]
+	from: number
+	to: number
+	startX: number
+	active: boolean
+	dropping: boolean
+}
+
+export interface DesktopProfile {
+	authorId: string
+	authorName: string
+	provider: string
+	avatar: string
+}
+
+export interface ImportConfigAction {
+	kind: 'import-config'
+	configId: string
+	title: string
+	configData: {
+		cycles?: unknown[]
+		imageCycles?: unknown[]
+		buttonPairs?: unknown[]
+		party?: unknown[]
+		timeCycles?: unknown[]
+	}
+}
+
+export interface ImportStatusAction {
+	kind: 'import-status'
+	configId: string
+	title: string
+	configData: {
+		statusCycles: unknown[]
+	}
+}
+
+export interface InstallPluginAction {
+	kind: 'install-plugin'
+	pluginId: string
+	title: string
+	version: string
+	sourceUrl: string
+	isFolder: boolean
+}
+
+export type ActionPayload = ImportConfigAction | ImportStatusAction | InstallPluginAction
+
+export interface LoginAttempt {
+	state: string
+	verifier: string
+	redirectUri: string
+	server: http.Server
+	expiresAt: number
+	exchanging: boolean
+}
+
+export type AppTheme = 'light' | 'dark'
+export type Language = 'en' | 'ru' | 'tr' | 'zh' | 'ja' | 'de' | 'fr' | 'ko' | 'pt' | 'es'
+
+export type WelcomeLanguage = Language
+
+export type WelcomeLanguageOption = {
+	code: WelcomeLanguage
+	label: string
+}
+
 export interface ElectronAPI {
 	openExternal(arg0: string): unknown
 	pluginsList?: () => Promise<PluginInfo[]>
@@ -383,12 +498,21 @@ export interface ElectronAPI {
 	pluginsSetStorage?: (pluginId: string, key: string, value: string) => Promise<boolean>
 	pluginsRemove?: (id: string) => Promise<{ ok: boolean; error?: string }>
 	pluginsSetPriority?: (id: string, priority: number) => Promise<boolean>
-	pluginsInstallFromUrl?: (url: string) => Promise<{ ok: boolean; path?: string; error?: string }>
-	onInstallPluginFromUrl?: (handler: (payload: { url: string }) => void) => void
+	pluginsInstallConfirmed?: (
+		pluginId: string
+	) => Promise<{ ok: boolean; path?: string; error?: string }>
+	onInstallPluginFromUrl?: (
+		handler: (payload: {
+			pluginId: string
+			title: string
+			version: string
+			sourceUrl: string
+			isFolder: boolean
+		}) => void
+	) => void
 	onPluginsListUpdated?: (handler: (plugins: PluginInfo[]) => void) => void
 	onPluginToast?: (handler: (payload: { message: string }) => void) => void
-	openSupportSite?: () => Promise<boolean> | boolean
-	openSupportDiscord?: () => Promise<boolean> | boolean
+	onProtocolError?: (handler: (payload: { code: string; message: string }) => void) => void
 	clearLogs?: () => Promise<boolean> | boolean
 	downloadLogs?: () => Promise<boolean> | boolean
 	onLogsClear?: (handler: () => void) => void
@@ -423,7 +547,6 @@ export interface ElectronAPI {
 	onStatusPayload?: (handler: (text: string | null) => void) => void
 	setStatusEnabledBrowser?: (on: boolean) => Promise<void> | void
 	setRpcEnabled?: () => Promise<void>
-	openDiscordGetTokenVideoError?: () => Promise<void>
 	setupStatusTutorialButtons?: () => Promise<void>
 	customStatusRestart?: () => Promise<void>
 	customStatusStop?: () => Promise<void>
@@ -439,9 +562,6 @@ export interface ElectronAPI {
 	setAutomaticActivity?: (on: boolean) => Promise<void> | void
 	setMusicFilter?: (on: boolean) => Promise<void> | void
 	setVideoFilter?: (on: boolean) => Promise<void> | void
-	openDiscordDeveloperPortal?: () => Promise<void>
-	openDiscordDeveloperAuthorId?: () => Promise<void>
-	openDiscordGetTokenVideo?: () => Promise<void>
 	liveSetClientId?: (clientId: string) => Promise<unknown> | unknown
 	liveSetButtons?: (pairs: ButtonPair[]) => Promise<unknown> | unknown
 	liveSetCycles?: (cycles: CycleEntry[]) => Promise<unknown> | unknown
@@ -487,6 +607,9 @@ export interface ElectronAPI {
 	stopDiscordRich?: () => Promise<void>
 	setAutoLaunch?: (on: boolean) => Promise<void> | void
 	setAutoHide?: (on: boolean) => Promise<void> | void
+	getAutoHide?: () => Promise<boolean>
+	setTheme?: (theme: string) => Promise<boolean> | boolean
+	rendererReady?: () => void
 	windowClose?: () => void
 	windowMinimize?: () => void
 	windowToggleMaximize?: () => void
@@ -495,6 +618,7 @@ export interface ElectronAPI {
 	onRpcStatus?: (handler: (status: string) => void) => void
 	onStatusStatus?: (handler: (status: string) => void) => void
 	invoke: <T = unknown>(channel: string, ...args: unknown[]) => Promise<T>
+	openLogin?: () => Promise<void>
 }
 
 declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string
@@ -505,7 +629,7 @@ declare global {
 		electronAPI?: ElectronAPI
 		__voidPresenceCtx?: VoidPresenceCtx
 		voidPresenceCtx?: VoidPresenceCtx
-		addConfigFromState?: (name: string, state: FullState) => void
+		addConfigFromState?: (name: string, state: FullState, createdAt?: string) => string
 	}
 }
 

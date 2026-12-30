@@ -1,26 +1,45 @@
 import i18n from 'i18next'
+import de from '../../locales/de.json'
 import en from '../../locales/en.json'
+import es from '../../locales/es.json'
+import fr from '../../locales/fr.json'
+import ja from '../../locales/ja.json'
+import ko from '../../locales/ko.json'
+import pt from '../../locales/pt.json'
 import ru from '../../locales/ru.json'
 import tr from '../../locales/tr.json'
+import zh from '../../locales/zh.json'
 
 const resources = {
 	en: { translation: en },
 	ru: { translation: ru },
 	tr: { translation: tr },
+	zh: { translation: zh },
+	ja: { translation: ja },
+	de: { translation: de },
+	fr: { translation: fr },
+	ko: { translation: ko },
+	pt: { translation: pt },
+	es: { translation: es },
 }
 
-const supportedLanguages = ['en', 'ru', 'tr']
+const supportedLanguages = ['en', 'ru', 'tr', 'zh', 'ja', 'de', 'fr', 'ko', 'pt', 'es']
 
 function getInitialLanguage(): string {
-	const systemLanguage = navigator.language.split('–')[0]
 	const savedLanguage = localStorage.getItem('language')
 
 	if (savedLanguage && supportedLanguages.includes(savedLanguage)) {
 		return savedLanguage
 	}
 
-	if (supportedLanguages.includes(systemLanguage)) {
-		return systemLanguage
+	const languages = navigator.languages || [navigator.language || 'en']
+
+	for (const language of languages) {
+		const code = String(language).split('-')[0].toLowerCase()
+
+		if (supportedLanguages.includes(code)) {
+			return code
+		}
 	}
 
 	return 'en'

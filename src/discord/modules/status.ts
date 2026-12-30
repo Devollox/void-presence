@@ -1,5 +1,4 @@
 import { exec } from 'child_process'
-import { CustomStatusItem, StatusStateResult } from 'src/types/types'
 import {
 	readDiscordTokenConfig,
 	readFiltersState,
@@ -9,6 +8,7 @@ import {
 } from '../../main/config'
 import { sendLog, sendStatusCustom, sendStatusCustomPayload } from '../../main/logging'
 import { t } from '../../main/translations'
+import { CustomStatusItem, StatusStateResult } from '../../types/types'
 
 const DISCORD_API_URL = 'https://discord.com/api/v10/users/@me/settings'
 
@@ -22,7 +22,6 @@ let activityIntervalMs = 60000
 let lastSignature = ''
 let hasEverBeenReady = false
 let hasLoggedReadyOnce = false
-let isSearchingDiscord = false
 let enabledBrowser = false
 
 const DEFAULT_STATUSES: CustomStatusItem[] = [
@@ -119,7 +118,13 @@ async function readCustomStatusState(): Promise<StatusStateResult> {
 			enabledBrowser: browserEnabled,
 		}
 	} catch (e: any) {
-		if (sendLog) sendLog(t('customStatus.readError', { error: e?.message || String(e) }), 'error')
+		if (sendLog)
+			sendLog(
+				t('customStatus.readError', { error: e?.message || String(e) }),
+				'error',
+				'customStatus.readError',
+				{ error: e?.message || String(e) }
+			)
 		currentStatuses = DEFAULT_STATUSES
 		activityIntervalMs = 5000
 		return { enabled: false, enabledBrowser: false }
@@ -131,13 +136,12 @@ async function applyCustomStatus(
 	token: string | null
 ): Promise<{ ok: boolean; retryAfter?: number }> {
 	if (!token || !token.trim()) {
-		if (sendLog) sendLog(t('customStatus.noDiscordToken'), 'warn')
+		if (sendLog) sendLog(t('customStatus.noDiscordToken'), 'warn', 'customStatus.noDiscordToken')
 		return { ok: false }
 	}
 
 	const signature = `${item.text}::${item.emoji || ''}`
 	if (signature === lastSignature) return { ok: true }
-	lastSignature = signature
 
 	let lastError: any = null
 
@@ -173,11 +177,18 @@ async function applyCustomStatus(
 			})
 
 			if (response.ok) {
+				lastSignature = signature
 				return { ok: true }
 			} else if (response.status === 429) {
 				const errData = await response.json()
 				const retryAfter = errData?.retry_after ?? 10
-				if (sendLog) sendLog(t('customStatus.rateLimit', { retry: String(retryAfter) }), 'warn')
+				if (sendLog)
+					sendLog(
+						t('customStatus.rateLimit', { retry: String(retryAfter) }),
+						'warn',
+						'customStatus.rateLimit',
+						{ retry: String(retryAfter) }
+					)
 				return { ok: false, retryAfter: retryAfter + 1 }
 			} else {
 				const errData = await response.json()
@@ -191,7 +202,9 @@ async function applyCustomStatus(
 							status: String(response.status),
 							error: JSON.stringify(errData),
 						}),
-						'error'
+						'error',
+						'customStatus.apiError',
+						{ status: String(response.status), error: JSON.stringify(errData) }
 					)
 				return { ok: false }
 			}
@@ -201,7 +214,12 @@ async function applyCustomStatus(
 				continue
 			}
 			if (sendLog)
-				sendLog(t('customStatus.applyError', { error: e?.message || String(e) }), 'error')
+				sendLog(
+					t('customStatus.applyError', { error: e?.message || String(e) }),
+					'error',
+					'customStatus.applyError',
+					{ error: e?.message || String(e) }
+				)
 			return { ok: false }
 		}
 	}
@@ -211,7 +229,9 @@ async function applyCustomStatus(
 			t('customStatus.applyError', {
 				error: lastError?.message || JSON.stringify(lastError) || 'unknown error',
 			}),
-			'error'
+			'error',
+			'customStatus.applyError',
+			{ error: lastError?.message || JSON.stringify(lastError) || 'unknown error' }
 		)
 	return { ok: false }
 }
@@ -251,8 +271,23 @@ export default function startCustomStatusWorker(): void {
 	lastSignature = ''
 	hasEverBeenReady = false
 	hasLoggedReadyOnce = false
-	isSearchingDiscord = false
 	enabledBrowser = false
+
+	void (async () => {
+		try {
+			const tokenCfg = await readDiscordTokenConfig()
+			const token: string | null = tokenCfg?.discordToken || null
+			if (token && sendLog) {
+				const masked =
+					token.length > 8
+						? `${token.slice(0, 4)}${'*'.repeat(token.length - 8)}${token.slice(-4)}`
+						: '****'
+				sendLog(t('customStatus.starting', { token: masked }), 'info', 'customStatus.starting', {
+					token: masked,
+				})
+			}
+		} catch {}
+	})()
 
 	function scheduleNext(ms: number) {
 		if (isStopped || sessionId !== currentSessionId) return
@@ -263,7 +298,6 @@ export default function startCustomStatusWorker(): void {
 
 	function findAndRestartProcess(): void {
 		if (isStopped || sessionId !== currentSessionId) return
-		isSearchingDiscord = true
 
 		if (sendStatusCustom) {
 			sendStatusCustom('CUSTOM_STATUS_SEARCHING_DISCORD')
@@ -279,13 +313,18 @@ export default function startCustomStatusWorker(): void {
 						t('customStatus.processCheckError', {
 							error: err.message || String(err),
 						}),
-						'warn'
+						'warn',
+						'customStatus.processCheckError',
+						{ error: err.message || String(err) }
 					)
 				setTimeout(findAndRestartProcess, 5000)
 				return
 			}
 
-			isSearchingDiscord = false
+			if (!isRunning) {
+				setTimeout(findAndRestartProcess, 5000)
+				return
+			}
 
 			if (sendStatusCustom) {
 				sendStatusCustom('CUSTOM_STATUS_CONNECTING')
@@ -353,7 +392,8 @@ export default function startCustomStatusWorker(): void {
 				if (sendStatusCustom) {
 					sendStatusCustom('CUSTOM_STATUS_DISABLED')
 					sendStatusCustomPayload('IDLE')
-					if (sendLog) sendLog(t('customStatus.noDiscordToken'), 'warn')
+					if (sendLog)
+						sendLog(t('customStatus.noDiscordToken'), 'warn', 'customStatus.noDiscordToken')
 				}
 
 				currentIndex = 0
@@ -377,7 +417,7 @@ export default function startCustomStatusWorker(): void {
 				}
 
 				if (!hasLoggedReadyOnce && sendLog) {
-					sendLog(t('customStatus.ready'), 'success')
+					sendLog(t('customStatus.ready'), 'success', 'customStatus.ready')
 					hasLoggedReadyOnce = true
 				}
 
@@ -405,7 +445,13 @@ export default function startCustomStatusWorker(): void {
 				scheduleNext(waitMs)
 			}
 		} catch (e: any) {
-			if (sendLog) sendLog(t('customStatus.loopError', { error: e?.message || String(e) }), 'error')
+			if (sendLog)
+				sendLog(
+					t('customStatus.loopError', { error: e?.message || String(e) }),
+					'error',
+					'customStatus.loopError',
+					{ error: e?.message || String(e) }
+				)
 			if (sendStatusCustom) {
 				sendStatusCustom('CUSTOM_STATUS_DISABLED')
 				sendStatusCustomPayload('IDLE')
@@ -451,7 +497,13 @@ export default function startCustomStatusWorker(): void {
 		.catch(e => {
 			isConnecting = false
 			enabledBrowser = false
-			if (sendLog) sendLog(t('customStatus.initError', { error: e?.message || String(e) }), 'error')
+			if (sendLog)
+				sendLog(
+					t('customStatus.initError', { error: e?.message || String(e) }),
+					'error',
+					'customStatus.initError',
+					{ error: e?.message || String(e) }
+				)
 			if (sendStatusCustom) {
 				sendStatusCustom('CUSTOM_STATUS_DISABLED')
 				sendStatusCustomPayload('IDLE')

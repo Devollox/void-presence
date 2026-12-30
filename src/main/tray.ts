@@ -1,12 +1,15 @@
-﻿import { app, BrowserWindow, Menu, Tray } from 'electron'
+import { app, BrowserWindow, Menu, Tray } from 'electron'
 import * as path from 'path'
 import { stopDiscordRich } from '../discord'
 import { startDiscordRichLogic } from './ipc'
 import { sendStatus } from './logging'
+import { t } from './translations'
 import { checkForUpdates } from './updates'
 import { getMainWindow } from './window'
 
 let tray: Tray | null = null
+let _createWindow: (() => void) | null = null
+let _markQuitting: (() => void) | null = null
 
 function getAssetPath(...segments: string[]) {
 	const appPath = app.isPackaged ? app.getAppPath() : process.cwd()
@@ -31,23 +34,22 @@ function showOrCreateWindow(create: () => void) {
 	win.focus()
 }
 
-export function createTray(createWindow: () => void, markQuitting: () => void) {
-	const contextMenu = Menu.buildFromTemplate([
-		{ label: 'Void Presence', enabled: false },
+function buildContextMenu(createWindow: () => void, markQuitting: () => void) {
+	return Menu.buildFromTemplate([
+		{ label: t('tray.appName'), enabled: false },
 		{ type: 'separator' },
 		{
-			label: 'Show Window',
+			label: t('tray.showWindow'),
 			accelerator: 'CmdOrCtrl+,',
 			click: () => showOrCreateWindow(createWindow),
 		},
 		{
-			label: 'Restart Presence',
+			label: t('tray.restartPresence'),
 			accelerator: 'CmdOrCtrl+R',
 			click: async () => {
 				const win = getMainWindow() || BrowserWindow.getAllWindows()[0]
 				if (!win || win.isDestroyed()) return
 				stopDiscordRich()
-
 				startDiscordRichLogic(payload => {
 					if (win.isDestroyed()) return
 					win.webContents.send('rpc-update', payload)
@@ -55,7 +57,7 @@ export function createTray(createWindow: () => void, markQuitting: () => void) {
 			},
 		},
 		{
-			label: 'Stop Presence',
+			label: t('tray.stopPresence'),
 			accelerator: 'CmdOrCtrl+D',
 			click: async () => {
 				const win = getMainWindow() || BrowserWindow.getAllWindows()[0]
@@ -66,7 +68,7 @@ export function createTray(createWindow: () => void, markQuitting: () => void) {
 		},
 		{ type: 'separator' },
 		{
-			label: 'Check Updates',
+			label: t('tray.checkUpdates'),
 			accelerator: 'CmdOrCtrl+U',
 			click: () => {
 				showOrCreateWindow(createWindow)
@@ -75,7 +77,7 @@ export function createTray(createWindow: () => void, markQuitting: () => void) {
 		},
 		{ type: 'separator' },
 		{
-			label: 'Quit',
+			label: t('tray.quit'),
 			accelerator: 'CmdOrCtrl+Q',
 			click: () => {
 				markQuitting()
@@ -84,10 +86,21 @@ export function createTray(createWindow: () => void, markQuitting: () => void) {
 			},
 		},
 	])
+}
+
+export function createTray(createWindow: () => void, markQuitting: () => void) {
+	_createWindow = createWindow
+	_markQuitting = markQuitting
 
 	tray = new Tray(iconPath)
 	tray.setToolTip('Void Presence')
-	tray.setContextMenu(contextMenu)
+	tray.setContextMenu(buildContextMenu(createWindow, markQuitting))
 	tray.on('click', () => showOrCreateWindow(createWindow))
 	tray.on('double-click', () => showOrCreateWindow(createWindow))
+}
+
+export function updateTrayMenu() {
+	if (!tray || tray.isDestroyed()) return
+	if (!_createWindow || !_markQuitting) return
+	tray.setContextMenu(buildContextMenu(_createWindow, _markQuitting))
 }
