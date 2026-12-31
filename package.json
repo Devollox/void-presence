@@ -38,5 +38,8 @@
 		"discord-rpc": "^4.0.1",
 		"i18next": "^26.3.1",
 		"sharp": "^0.35.3"
+	},
+	"overrides": {
+		"node-abi": "latest"
 	}
 }
