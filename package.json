@@ -31,7 +31,8 @@
 		"electron": "^45.8.3",
 		"eslint": "^8.56.0",
 		"ts-node": "^10.9.2",
-		"typescript": "5.9.3"
+		"typescript": "5.9.3",
+		"vite": "^4.5.2"
 	},
 	"dependencies": {
 		"@coooookies/windows-smtc-monitor": "^1.0.12",
