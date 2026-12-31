@@ -1,6 +1,6 @@
-﻿import { BrowserWindow, app, ipcMain, nativeTheme, screen, shell } from 'electron'
-import * as path from 'path'
-import { readSettings } from './config'
+﻿import { BrowserWindow, app, ipcMain, nativeTheme, screen, shell } from 'electron';
+import * as path from 'path';
+import { readSettings } from './config';
 
 let mainWindow: BrowserWindow | null = null
 let hasShownOnce = false
@@ -55,13 +55,20 @@ export async function createMainWindow(autoHideOnStart: boolean, isQuitting: () 
 			const isSecureUrl =
 				parsed.protocol === 'https:' && !parsed.username && !parsed.password && !parsed.port
 
-			const isSite = parsed.hostname === 'voidpresence.com'
+			const allowedHosts = new Set([
+				'voidpresence.com',
+				'www.voidpresence.com',
+				'api.voidpresence.com',
+				'webhooks.voidpresence.com',
+				'status.voidpresence.com',
+				'youtube.com',
+				'www.youtube.com',
+			])
 
+			const isAllowedHost = allowedHosts.has(parsed.hostname)
 			const isDiscordInvite = parsed.hostname === 'discord.gg' && parsed.pathname === '/9FEkxGPPmu'
 
-			const isYouTube = parsed.hostname === 'youtube.com'
-
-			if (isSecureUrl && (isSite || isDiscordInvite || isYouTube)) {
+			if (isSecureUrl && (isAllowedHost || isDiscordInvite)) {
 				void shell.openExternal(parsed.href).catch(error => {
 					console.error('[external-link:open]', error)
 				})
